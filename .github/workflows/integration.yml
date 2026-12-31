@@ -74,7 +74,7 @@ jobs:
           trap - EXIT
           node scripts/prepare-shared-release.mjs --verify .
       - name: Retain the verified source-independent shared candidate
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: shared-build-${{ github.sha }}-node-${{ matrix.node }}
           retention-days: 7
@@ -112,7 +112,7 @@ jobs:
         run: npm run test:runtime-telemetry
       - name: Retain synthetic controlled qualification results
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: scoped-qualification-node-${{ matrix.node }}
           retention-days: 7
@@ -191,7 +191,7 @@ jobs:
           npm run test:scoped-runs -- --quality-out "$RUNNER_TEMP/isnt-generated-scoped-quality.json"
       - name: Retain generated scoped quality report
         if: matrix.node == '24.24.0' && always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: generated-scoped-quality-${{ github.sha }}
           retention-days: 7
