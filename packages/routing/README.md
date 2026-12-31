@@ -13,7 +13,9 @@ Node 22.18+ runs these TypeScript entry points directly. The demo prints SSE fra
 
 ## Policy
 
-The server assigns each message an explicit `dataClass`. The prototype accepts only `synthetic` and `public`; missing labels, `internal`, and `restricted` fail before provider invocation, including on replay. Labels are trusted metadata, not proof that content was scrubbed. Do not accept a browser-supplied label as authorization to transmit its contents.
+The server assigns each message an explicit `dataClass`. The default policy permits only `synthetic` and `public` inputs. Missing labels and `restricted` inputs always fail. Classify messages on the trusted host.
+
+For internal text, explicitly allow network access, add `internal` to the host and route data classes, and set `internalTextProviderId` to one allowed provider. Use matching OpenAI Responses route and adapter profiles with `internalText: true`, zero images and zero tools. Every message must be a string. Delegation and tools are disabled for the turn. Use `runRoutedTurn` to apply the host policy and check provider approval on replay. Direct `OpenAIResponsesAdapter.stream` calls rely on the configured route and adapter profile and do not apply an independent host policy. Labels are trusted metadata, not proof that content was scrubbed. Do not accept a browser-supplied label as authorization to transmit its contents.
 
 `LOCAL_POLICY` permits only the `mock` provider and forbids network routes. A future provider must be explicitly allowed by provider ID, data class, and network policy. Each fallback candidate passes exactly the same gates as the primary.
 

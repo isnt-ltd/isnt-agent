@@ -6,6 +6,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { buildReact } from './react/build.mjs';
+import { buildRuntime } from './runtime/build.mjs';
+import { buildLibraries } from './libraries/build.mjs';
+
 const files = [
   'bin/create-agent.mjs',
   'template/agent.ts',
@@ -13,9 +17,12 @@ const files = [
   'template/explain.ts',
   'template/main.ts',
   'template/README.md',
+  'full/application.ts',
+  'full/application.test.ts',
+  'full/README.md',
 ];
 
-async function buildInitializer(stage, sdk) {
+async function buildInitializer(stage, sdk, components) {
   const manifest = {
     name: '@isntltd/create-agent',
     version: sdk.version,
@@ -29,10 +36,12 @@ async function buildInitializer(stage, sdk) {
     publishConfig: sdk.publishConfig,
     type: 'module',
     bin: { 'create-agent': 'bin/create-agent.mjs' },
-    files,
+    files: [...files, 'full/components.json'],
   };
   await mkdir(stage);
   await mkdir(join(stage, 'template'));
+  await mkdir(join(stage, 'full'));
+  await writeFile(join(stage, 'full/components.json'), JSON.stringify(components) + '\n');
   await mkdir(join(stage, 'bin'));
   for (const file of ['README.md', ...files]) {
     await copyFile(new URL('./create-agent/' + file, import.meta.url), join(stage, file));
@@ -72,8 +81,33 @@ export async function packRelease(output) {
       agent,
     ]);
     const sdk = JSON.parse(await readFile(join(agent, 'package.json'), 'utf8'));
-    const initializer = await buildInitializer(create, sdk);
-    const packages = [await pack(agent, sdk, output), await pack(create, initializer, output)];
+    const packages = [];
+    const manifests = [
+      sdk,
+      ...(await buildLibraries(temp, sdk)),
+      ...(await buildRuntime(temp, sdk.version)),
+      await buildReact(temp, sdk.version),
+    ];
+    manifests.push(
+      await buildInitializer(
+        create,
+        sdk,
+        manifests.map((item) => item.name),
+      ),
+    );
+    const built = new Set();
+    for (const manifest of manifests) {
+      assert.equal(manifest.version, sdk.version);
+      assert(!built.has(manifest.name));
+      for (const [name, range] of Object.entries(manifest.dependencies ?? {})) {
+        if (name.startsWith('@isntltd/')) {
+          assert(built.has(name), 'Missing or out-of-order dependency ' + name);
+          assert.equal(range, sdk.version);
+        }
+      }
+      packages.push(await pack(join(temp, manifest.name.split('/')[1]), manifest, output));
+      built.add(manifest.name);
+    }
     await writeFile(join(output, 'inventory.json'), JSON.stringify(packages, null, 2) + '\n');
     return packages;
   } finally {

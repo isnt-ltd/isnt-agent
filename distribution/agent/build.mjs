@@ -1,3 +1,4 @@
+import { version } from '../version.mjs';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { isBuiltin } from 'node:module';
 import { dirname, relative, resolve } from 'node:path';
@@ -22,7 +23,7 @@ const files = modules.flatMap((name) => [`dist/${name}.js`, `dist/${name}.d.ts`]
 const allowed = new Set(files);
 const manifest = {
   name: '@isntltd/agent',
-  version: '0.1.0',
+  version,
   description: 'Policy-driven model routing and turn replay for Node.js agents',
   type: 'module',
   exports: { '.': { import: { types: './dist/index.d.ts', default: './dist/index.js' } } },

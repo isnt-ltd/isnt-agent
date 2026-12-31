@@ -33,6 +33,8 @@ export interface BackendProfile {
   protocol: 'openai-responses' | 'openai-chat' | 'mock';
   /** Server-owned deployment/version label, no URL, credential or secret. */
   deployment: string;
+  /** Explicitly approved for internal text through this Responses deployment. */
+  internalText?: true;
   models: readonly string[];
   capabilities: readonly Capability[];
   /** Required when tools are requested; support for tools alone says nothing about forcing. */
@@ -99,6 +101,8 @@ export interface ModelRoute {
 
 export interface RoutingPolicy {
   version: string;
+  /** Host-approved provider for internal text, with an explicitly matching backend. */
+  internalTextProviderId?: string;
   allowedProviderIds: readonly string[];
   allowedDataClasses: readonly DataClass[];
   allowNetwork: boolean;

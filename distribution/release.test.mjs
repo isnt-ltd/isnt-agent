@@ -8,12 +8,13 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { verifyConsumer } from './consumer.mjs';
 import { packRelease } from './pack.mjs';
 
 const run = promisify(execFile);
 const json = async (path) => JSON.parse(await readFile(path, 'utf8'));
 
-// Serve only the two real tarballs. An empty cache and a fresh home directory prevent
+// Serve all framework packages from the verified tarballs. An empty cache and a fresh home directory prevent
 // a globally installed initializer or saved npm configuration from masking a broken release.
 async function registry(t, dir, packages) {
   const routes = new Map();
@@ -36,9 +37,10 @@ async function registry(t, dir, packages) {
     assert.equal(manifest.publishConfig.access, 'public');
     assert.equal(manifest.license, 'MIT');
     assert.equal(manifest.repository.url, 'git+https://github.com/isnt-ltd/isnt-agent.git');
-    assert.equal(manifest.repository.directory, 'distribution/' + name.split('/')[1]);
+    assert.match(manifest.repository.directory, /^(distribution|packages|apps)\/[a-z-]+$/);
     assert.equal(manifest.scripts, undefined);
-    assert.equal(manifest.dependencies, undefined);
+    if (['@isntltd/agent', '@isntltd/create-agent'].includes(name))
+      assert.equal(manifest.dependencies, undefined);
     routes.set('/' + filename, await readFile(path));
     routes.set(
       '/' + name,
@@ -57,7 +59,8 @@ test('npm create installs the matching SDK and runs an independent TypeScript pr
   t.after(() => rm(root, { recursive: true, force: true }));
   const dir = join(root, 'packages');
   const packages = await packRelease(dir);
-  const [sdk, cli] = packages;
+  const sdk = packages[0],
+    cli = packages.at(-1);
   assert.equal(cli.name, '@isntltd/create-agent');
   assert.equal(cli.version, sdk.version);
   await assert.rejects(packRelease(dir), { code: 'EEXIST' });
@@ -170,6 +173,7 @@ test('npm create installs the matching SDK and runs an independent TypeScript pr
     ['../escape'],
     ['/tmp/escape'],
     ['--force'],
+    ['bad-template', '--template', 'unknown'],
     ['a', 'b'],
     ['node_modules'],
   ]) {
@@ -180,4 +184,13 @@ test('npm create installs the matching SDK and runs an independent TypeScript pr
   }
   assert.equal(await readFile(join(root, 'taken'), 'utf8'), 'preserve');
   assert.deepEqual(await json(join(app, 'package.json')), manifest);
+
+  // Real npm create resolves the new initializer locally. Third-party packages come from npm.
+  await npm(['create', '@isntltd/agent@latest', 'full-demo', '--', '--template', 'full'], root);
+  await writeFile(env.npm_config_userconfig, '@isntltd:registry=' + env.npm_config_registry + '\n');
+  await verifyConsumer(
+    join(root, 'full-demo'),
+    { ...env, npm_config_registry: 'https://registry.npmjs.org/' },
+    packages,
+  );
 });

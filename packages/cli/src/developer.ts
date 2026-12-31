@@ -276,22 +276,24 @@ function validateSnapshot(value: unknown, requestedId: string) {
     throw new DeveloperError('invalid_host_response');
 }
 
-async function doctor(host?: string, token?: string) {
+async function doctor(host?: string, token?: string, workspace = true) {
   const checks = [];
   const nodeMajor = Number(process.versions.node.split('.')[0]);
   checks.push({ id: 'node', ok: nodeMajor >= 24, required: true, detail: 'Node 24 or newer' });
-  const exists = async (path: string) =>
-    (await stat(join(root, path)).catch(() => undefined)) !== undefined;
-  checks.push({
-    id: 'workspace_dependencies',
-    ok: await exists('node_modules/tsx/package.json'),
-    required: true,
-  });
-  checks.push({
-    id: 'runtime_dependencies',
-    ok: await exists('runtime-fixture/node_modules/@temporalio/client/package.json'),
-    required: true,
-  });
+  if (workspace) {
+    const exists = async (path: string) =>
+      (await stat(join(root, path)).catch(() => undefined)) !== undefined;
+    checks.push({
+      id: 'workspace_dependencies',
+      ok: await exists('node_modules/tsx/package.json'),
+      required: true,
+    });
+    checks.push({
+      id: 'runtime_dependencies',
+      ok: await exists('runtime-fixture/node_modules/@temporalio/client/package.json'),
+      required: true,
+    });
+  }
   const pg = spawnSync('pg_config', ['--bindir'], {
     encoding: 'utf8',
     timeout: 3000,
@@ -312,7 +314,7 @@ async function doctor(host?: string, token?: string) {
   checks.push({
     id: 'postgres_tools',
     ok: postgresServerTools.every(Boolean),
-    required: true,
+    required: workspace,
     detail: 'pg_config plus executable initdb, pg_ctl and createdb for disposable local Postgres',
   });
   if (host) {
@@ -400,7 +402,7 @@ async function submitBatch(
   return { ok: results.every((item) => item.ok), results };
 }
 
-export async function developerCommand(args: string[], env = process.env) {
+export async function developerCommand(args: string[], env = process.env, workspace = true) {
   const command = args[0];
   try {
     const { values } = parseArgs({
@@ -421,7 +423,7 @@ export async function developerCommand(args: string[], env = process.env) {
       };
     const token = env[tokenVariable];
     if (command === 'doctor' && !values.input && !values['run-id'])
-      return await doctor(values.host, token);
+      return await doctor(values.host, token, workspace);
     if (command === 'validate' && values.input && !values.host && !values['run-id']) {
       const submission = await readSubmission(values.input);
       return {

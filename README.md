@@ -29,7 +29,13 @@ The [initializer](https://www.npmjs.com/package/@isntltd/create-agent) creates a
 
 ## Try the full framework locally
 
-The npm SDK handles model routing, provider adapters, schema checks, delegation and turn replay. Use the source checkout for background jobs, human review, the browser UI and evaluations. You'll need Git, npm and the [pinned Node version](.nvmrc).
+Run `npm create @isntltd/agent@latest my-app -- --template full` to create a project with all the framework modules. Then run `npm install`, `npm test` and `npm start` inside `my-app`. The tests show how the application SDK admits a scoped report and rejects a second tenant.
+
+You can also [install individual packages](distribution/README.md#choose-packages-for-an-existing-application) for background jobs, review, PostgreSQL, Temporal, React, tools, telemetry and evaluations. The routing SDK and initializer stay dependency-free.
+
+## Run the repository examples
+
+For the complete demos and test suites, use Git, npm and the [pinned Node version](.nvmrc).
 
 ```sh
 git clone https://github.com/isnt-ltd/isnt-agent.git

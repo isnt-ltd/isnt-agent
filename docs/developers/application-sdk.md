@@ -1,6 +1,6 @@
 # Application SDK
 
-The source SDK is the TypeScript entry point `runtime-fixture/run-service/src/application.ts`. It composes the trusted report registry, reviewed capability registry and the existing scoped run service and activities. Module, evidence and destination contracts remain in the host registry. Application code chooses the schemas, permitted tenant resources and implementation; worker-only provider and destination adapters are supplied separately.
+Install with `npm install @isntltd/runtime zod`. The source entry point is `runtime-fixture/run-service/src/application.ts`. It composes the trusted report registry, reviewed capability registry and the existing scoped run service and activities. Module, evidence and destination contracts remain in the host registry. Application code chooses the schemas, permitted tenant resources and implementation; worker-only provider and destination adapters are supplied separately.
 
 For an implementation with several independent agents, see [building multiple independent agents](multiple-agents.md) for the source layout, runtime boundaries and verification criteria.
 
@@ -12,8 +12,7 @@ The [synthetic region example](../../runtime-fixture/run-service/src/examples/re
 
 ```ts
 import { z } from 'zod';
-// From runtime-fixture/run-service/src/host/definition.ts
-import { defineApplication, defineReport } from '../application';
+import { defineApplication, defineReport } from '@isntltd/runtime';
 
 const report = defineReport({
   manifest: {
