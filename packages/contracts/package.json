@@ -1,0 +1,20 @@
+{
+  "name": "@isnt/contracts",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./routed-result": "./src/routed-result.ts",
+    "./shared-run": {
+      "types": "./src/shared-run.d.mts",
+      "default": "./src/shared-run.mjs"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "build": "tsc -p tsconfig.json"
+  }
+}

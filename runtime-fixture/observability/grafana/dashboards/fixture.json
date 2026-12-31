@@ -1,0 +1,8 @@
+{
+  "uid": "isnt-fixture", "title": "Isn't synthetic telemetry fixture", "schemaVersion": 39,
+  "editable": false, "refresh": "5s", "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {"id": 1, "type": "stat", "title": "Synthetic events observed", "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}, "datasource": {"type": "prometheus", "uid": "fixture-prometheus"}, "targets": [{"refId": "A", "expr": "sum(isnt_fixture_events_total)"}]},
+    {"id": 2, "type": "timeseries", "title": "Measured fixture duration p95 (seconds)", "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8}, "datasource": {"type": "prometheus", "uid": "fixture-prometheus"}, "targets": [{"refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(isnt_fixture_duration_seconds_bucket[1m])))"}]}
+  ]
+}

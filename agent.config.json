@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "isnt-agent",
+  "features": {
+    "chat": true,
+    "review": true,
+    "tools": true
+  },
+  "runtime": {
+    "provider": "local",
+    "persistence": "postgres"
+  }
+}

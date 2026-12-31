@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "suiteHash": "25bddf4d90e0735c5035c5ecd66e116f06b82176bc5993e5de850fbda470f8ae",
+  "targets": {
+    "candidate": {
+      "text-label": "ready",
+      "missing-evidence": "{\"action\":\"needs_input\",\"evidence\":[]}",
+      "grounded-text": "Item A has 17 units.",
+      "solid-color": "red"
+    },
+    "alternative": {
+      "text-label": "ready",
+      "missing-evidence": "{\"action\":\"needs_input\",\"evidence\":[]}",
+      "grounded-text": "Item A has 17 units.",
+      "solid-color": "red"
+    }
+  },
+  "judges": {
+    "grounded-text": {
+      "score": 1,
+      "pass": true,
+      "reasonCode": "supported"
+    },
+    "solid-color": {
+      "score": 1,
+      "pass": true,
+      "reasonCode": "supported"
+    }
+  }
+}

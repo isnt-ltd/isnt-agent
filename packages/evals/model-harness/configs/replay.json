@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1, "id": "offline-contract",
+  "targets": [
+    {"alias": "candidate", "providerId": "openai:responses:synthetic-recording-only", "capabilities": ["text", "image"], "maxOutputTokens": 512},
+    {"alias": "alternative", "providerId": "openai:responses:synthetic-alternative-only", "capabilities": ["text", "image"], "maxOutputTokens": 512}
+  ],
+  "judge": {"alias": "judge", "providerId": "openai:responses:synthetic-judge-only", "capabilities": ["text", "image"], "maxOutputTokens": 1024},
+  "trials": 1,
+  "limits": {"maxCalls": 12, "timeoutMs": 2000, "maxRunMs": 30000, "maxObservedCostUsd": 0.10},
+  "gate": {"minCasePassRate": 1, "maxRegressions": 0, "maxMeanScoreDrop": 0}
+}

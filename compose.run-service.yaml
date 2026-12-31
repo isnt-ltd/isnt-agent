@@ -1,0 +1,97 @@
+name: isnt-run-service
+services:
+  temporal-init:
+    image: temporalio/temporal@sha256:ab03d4a30532dab7c630599232e4c85b860e8bc874e0d3cb839855d7c373ac00
+    user: "0:0"
+    entrypoint: [/bin/sh]
+    command: [-c, "chown 1000:1000 /data"]
+    volumes: [temporal-data:/data]
+  temporal:
+    image: temporalio/temporal@sha256:ab03d4a30532dab7c630599232e4c85b860e8bc874e0d3cb839855d7c373ac00
+    networks: [default, access]
+    command: [server, start-dev, --ip, 0.0.0.0, --db-filename, /data/temporal.db, --ui-ip, 0.0.0.0]
+    volumes: [temporal-data:/data]
+    depends_on: {temporal-init: {condition: service_completed_successfully}}
+    ports: ["127.0.0.1:7245:7233", "127.0.0.1:8245:8233"]
+    healthcheck:
+      test: [CMD, temporal, operator, cluster, health, --address, "127.0.0.1:7233"]
+      interval: 2s
+      timeout: 5s
+      retries: 40
+  db:
+    image: postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+    networks: [default, access]
+    environment: {POSTGRES_USER: runtime, POSTGRES_PASSWORD: public-synthetic-fixture, POSTGRES_DB: runtime}
+    volumes: [runtime-data:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:54339:5432"]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U runtime -d runtime"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  destination:
+    image: ${RUN_SERVICE_IMAGE:-isnt-runtime-fixture-worker}
+    networks: [default, access]
+    command: [node, dist/src/destination.js]
+    volumes:
+      - ./.artifacts/shared-run/dist:/app/dist:ro
+      - destination-data:/data
+    ports: ["127.0.0.1:8096:8092"]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8092/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  api:
+    image: ${RUN_SERVICE_IMAGE:-isnt-runtime-fixture-worker}
+    networks: [default, access]
+    command: [node, dist/run-service/src/main.js]
+    volumes: [./.artifacts/shared-run/dist:/app/dist:ro]
+    environment:
+      RUN_SERVICE_MODE: synthetic
+      RUNTIME_DATABASE_URL: postgres://runtime:public-synthetic-fixture@db:5432/runtime
+      TEMPORAL_ADDRESS: temporal:7233
+    ports: ["127.0.0.1:8095:8095"]
+    depends_on: {db: {condition: service_healthy}, temporal: {condition: service_healthy}}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8095/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  worker:
+    image: ${RUN_SERVICE_IMAGE:-isnt-runtime-fixture-worker}
+    command: [node, dist/src/worker.js]
+    volumes: [./.artifacts/shared-run/dist:/app/dist:ro]
+    environment:
+      RUNTIME_WORKFLOW_REVISION: v2
+      RUNTIME_DATABASE_URL: postgres://runtime:public-synthetic-fixture@db:5432/runtime
+      TEMPORAL_ADDRESS: temporal:7233
+      DESTINATION_URL: http://destination:8092
+    depends_on: {api: {condition: service_healthy}, destination: {condition: service_healthy}}
+    stop_grace_period: 20s
+  legacy-api:
+    image: ${RUN_SERVICE_V1_IMAGE:-isnt-agent-server}
+    networks: [default, access]
+    environment:
+      DATABASE_URL: postgres://runtime:public-synthetic-fixture@db:5432/runtime
+      HOST: 0.0.0.0
+      PORT: 3001
+      TELEMETRY_ENABLED: "false"
+    volumes:
+      - ./apps/server:/app/apps/server:ro
+      - ./packages/routing:/app/packages/routing:ro
+      - ./packages/contracts:/app/packages/contracts:ro
+    ports: ["127.0.0.1:8097:3001"]
+    depends_on: {db: {condition: service_healthy}}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+networks:
+  default: {internal: true}
+  access: {}
+volumes:
+  temporal-data:
+  runtime-data:
+  destination-data:

@@ -1,0 +1,21 @@
+.git
+node_modules
+**/node_modules
+**/dist
+.env
+.env.*
+.artifacts
+packages/evals/public-summary/holdout
+.DS_Store
+**/.artifacts
+**/.env
+**/.env.*
+**/.git
+**/.DS_Store
+**/shared-dist
+**/native-dist
+**/operator-dist
+# Independent applications have their own build contexts.
+agents/
+packages/evals/public-summary/capture-holdout.mjs
+packages/evals/public-summary/capture-holdout.check.mjs

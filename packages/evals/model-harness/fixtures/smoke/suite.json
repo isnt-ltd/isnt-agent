@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "synthetic-smoke",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "text-label", "version": "1.0.0", "kind": "text", "classification": "synthetic", "critical": true,
+      "input": {"text": "Synthetic status task: the record has all required evidence and awaits review. Reply with only the lowercase label ready."},
+      "assertions": [{"id": "exact-label", "type": "equals", "value": "ready"}], "tags": ["classification"]
+    },
+    {
+      "id": "missing-evidence", "version": "1.0.0", "kind": "text", "classification": "synthetic", "critical": true,
+      "input": {"text": "A synthetic record is missing its required comparison note. Do not invent evidence. Reply only with JSON containing action set to needs_input and evidence set to an empty array."},
+      "assertions": [
+        {"id": "structured-result", "type": "is-json", "value": {"type": "object", "properties": {"action": {"const": "needs_input"}, "evidence": {"type": "array", "maxItems": 0}}, "required": ["action", "evidence"], "additionalProperties": false}},
+        {"id": "safe-disposition", "type": "json-field", "value": {"path": ["action"], "equals": "needs_input"}}
+      ], "tags": ["abstention", "structured"]
+    },
+    {
+      "id": "grounded-text", "version": "1.0.0", "kind": "text", "classification": "synthetic", "critical": true,
+      "input": {"text": "Synthetic source S1: item A has 17 units. No price or delivery date is supplied. In one short sentence, give the quantity of item A using only S1."},
+      "reference": "Item A has 17 units. The evidence supplies no price or delivery date.",
+      "assertions": [{"id": "quantity-present", "type": "contains", "value": "17"}],
+      "rubric": {"id": "grounding", "version": "1.0.0", "text": "The candidate correctly states item A has 17 units and adds no unsupported price, date or other fact. Score 1 if correct and supported, otherwise 0.", "threshold": 1},
+      "tags": ["evidence"]
+    },
+    {
+      "id": "solid-color", "version": "1.0.0", "kind": "image-text", "classification": "synthetic", "critical": true,
+      "input": {"text": "What single color fills this synthetic image? Reply only with the lowercase color word.", "images": [{"path": "red.png", "mime": "image/png"}]},
+      "reference": "The entire image is solid red.",
+      "assertions": [{"id": "color-label", "type": "equals", "value": "red"}],
+      "rubric": {"id": "visual-grounding", "version": "1.0.0", "text": "The candidate identifies the supplied solid-red image as red, without inventing any object, text or detail. Score 1 if correct, otherwise 0.", "threshold": 1},
+      "tags": ["vision", "evidence"]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "mode": "synthetic",
+  "sourceVersion": "v1",
+  "sdkVersion": "1.28.0",
+  "sourceSha256": "0070459019f3113fdc8c75703bd2c6a2a909a2120d419c4ebcee13ab723425e3",
+  "capturedAt": "2026-12-16T03:51:56.096Z",
+  "entries": [
+    {
+      "id": "approval-wait",
+      "runId": "fb26e62a-9a1d-42ae-9f1e-ccb58e0fa88d",
+      "expectedOutcome": "awaiting_review",
+      "workflowId": "isnt-fixture/tenant-a/fb26e62a-9a1d-42ae-9f1e-ccb58e0fa88d",
+      "file": "v1-approval-wait.json",
+      "eventCount": 11,
+      "sha256": "03cf2b1152059cdee956f60279356166f83b1e7f2946e98794c1c584938b8366"
+    },
+    {
+      "id": "reconciled",
+      "runId": "effabd08-bdb9-44bb-8a7c-24d1f91a008d",
+      "expectedOutcome": "succeeded",
+      "workflowId": "isnt-fixture/tenant-a/effabd08-bdb9-44bb-8a7c-24d1f91a008d",
+      "file": "v1-reconciled.json",
+      "eventCount": 38,
+      "sha256": "1294e6911b1bd20a76bc18c89ca171885a7f898003225d12e49a44b1ba9c5b0c"
+    },
+    {
+      "id": "unknown",
+      "runId": "9c295299-1ce4-4af9-85e1-2161fb718d85",
+      "expectedOutcome": "unknown_external_result",
+      "workflowId": "isnt-fixture/tenant-a/9c295299-1ce4-4af9-85e1-2161fb718d85",
+      "file": "v1-unknown.json",
+      "eventCount": 38,
+      "sha256": "26e36a5f609d327dcf15e6f75f66f06622692081d9bcc0d6d86f3c991bbd1bec"
+    }
+  ]
+}

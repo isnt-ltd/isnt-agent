@@ -1,0 +1,44 @@
+name: isnt-agent
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: isnt
+      POSTGRES_PASSWORD: isnt-local-demo
+      POSTGRES_DB: isnt
+    ports: ["127.0.0.1:54329:5432"]
+    volumes: ["agent-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U isnt -d isnt"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  server:
+    build: { context: ., target: server }
+    environment:
+      DATABASE_URL: postgres://isnt:isnt-local-demo@db:5432/isnt
+      HOST: 0.0.0.0
+      PORT: 3001
+      CHAT_ENABLED: ${CHAT_ENABLED:-true}
+      REVIEW_ENABLED: ${REVIEW_ENABLED:-true}
+      TOOLS_ENABLED: ${TOOLS_ENABLED:-true}
+      TELEMETRY_ENABLED: ${TELEMETRY_ENABLED:-false}
+      ALLOWED_ORIGINS: http://localhost:8088,http://127.0.0.1:8088,http://localhost:5173,http://127.0.0.1:5173
+    ports: ["127.0.0.1:3001:3001"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/config').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  web:
+    build:
+      context: .
+      target: web
+      args: { VITE_CHAT_ENABLED: "${VITE_CHAT_ENABLED:-true}", VITE_TOOLS_ENABLED: "${TOOLS_ENABLED:-true}" }
+    ports: ["127.0.0.1:8088:80"]
+    depends_on:
+      server: { condition: service_healthy }
+volumes:
+  agent-data:

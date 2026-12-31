@@ -1,0 +1,5 @@
+# Explicit opt-in; the original demo and runtime defaults do not serve this UI.
+services:
+  api:
+    environment:
+      OPERATOR_ENABLED: "true"

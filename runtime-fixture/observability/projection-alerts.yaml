@@ -1,0 +1,29 @@
+groups:
+  - name: isnt_projection_ingress
+    rules:
+      - alert: IsntProjectionUpstreamRequestFailure
+        expr: increase(isnt_projection_requests_total{job="projection_ingress",result="upstream_failed"}[1m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: OTLP projection upstream requests failed in the last minute
+      - alert: IsntProjectionIngressScrapeDown
+        expr: up{job="projection_ingress"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: OTLP projection ingress scrape has been down for two minutes
+      - alert: IsntProjectionIngressNoData
+        expr: >-
+          absent(up{job="projection_ingress"}) or
+          (
+            up{job="projection_ingress"} == 1
+            unless on(job,instance)
+            (count by(job,instance) (isnt_projection_requests_total{job="projection_ingress",result=~"accepted|rejected|upstream_failed"}) == 3)
+          )
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: OTLP projection ingress scrape or required counters are missing

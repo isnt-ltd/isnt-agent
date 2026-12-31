@@ -1,0 +1,171 @@
+{
+  "version": 3,
+  "suite": "scoped-controlled-quality",
+  "scope": "controlled-scoped-postgres",
+  "cases": [
+    {
+      "id": "report-matched",
+      "kind": "builtin-report",
+      "text": "Record: record-001\nObserved value: synthetic original",
+      "disposition": "matched",
+      "observedValue": "synthetic original",
+      "readStatus": 200,
+      "recordValue": "synthetic original"
+    },
+    {
+      "id": "report-difference",
+      "kind": "builtin-report",
+      "text": "Record: record-001\nObserved value: other",
+      "disposition": "difference",
+      "observedValue": "other",
+      "readStatus": 200,
+      "recordValue": "synthetic original"
+    },
+    {
+      "id": "report-ambiguous",
+      "kind": "builtin-report",
+      "text": "Record: record-002\nObserved value: synthetic original",
+      "disposition": "needs_evidence",
+      "observedValue": null,
+      "readStatus": null,
+      "recordValue": null
+    },
+    {
+      "id": "report-unavailable",
+      "kind": "builtin-report",
+      "text": "Record: record-001\nObserved value: synthetic original",
+      "disposition": "record_unavailable",
+      "observedValue": "synthetic original",
+      "readStatus": 503,
+      "recordValue": null
+    },
+    {
+      "id": "module-pinned",
+      "kind": "protected-module",
+      "tenant": "north_17",
+      "sourceId": "controlled",
+      "text": "ready",
+      "referenceId": "controlled-evidence",
+      "evidenceContent": "private fixture evidence: ready",
+      "moduleId": "document-evidence@1",
+      "output": {
+        "matched": true,
+        "evidence": "checked"
+      },
+      "read": "evidence-read@1",
+      "model": "extract@1"
+    },
+    {
+      "id": "capability-revised",
+      "kind": "protected-reviewed-capability",
+      "tenant": "custom-tenant_1",
+      "otherTenant": "other-tenant_2",
+      "owner": "originator",
+      "reviewer": "independent",
+      "capability": "inventory-adjust@1",
+      "resource": {
+        "assetId": "asset-1",
+        "expectedVersion": 7
+      },
+      "originalArgs": {
+        "quantity": 5,
+        "note": "approved change"
+      },
+      "approvedArgs": {
+        "quantity": 9,
+        "note": "revised"
+      },
+      "result": "unknown",
+      "receiptDisposition": "receipt_found",
+      "destination": "http://127.0.0.1:8092"
+    },
+    {
+      "id": "module-cited",
+      "kind": "protected-cited-module",
+      "tenant": "north_17",
+      "sourceId": "controlled",
+      "text": "ready",
+      "referenceId": "cited-fixture",
+      "sourceRevision": 2,
+      "evidenceContent": "private cited fixture: é北 checked",
+      "moduleId": "cited-report@1",
+      "output": {
+        "matched": true,
+        "evidence": "checked"
+      },
+      "citedFields": ["matched", "evidence"],
+      "citationText": "é北 checked",
+      "disposition": "module_completed"
+    },
+    {
+      "id": "module-citation-invalid",
+      "kind": "protected-cited-module",
+      "tenant": "north_17",
+      "sourceId": "controlled",
+      "text": "ready",
+      "referenceId": "cited-fixture",
+      "sourceRevision": 2,
+      "evidenceContent": "private cited fixture: é北 checked",
+      "moduleId": "cited-report@1",
+      "output": {
+        "matched": true,
+        "evidence": "checked"
+      },
+      "citedFields": ["matched", "evidence"],
+      "citationText": "é北 checked",
+      "disposition": "module_refused"
+    },
+    {
+      "id": "capability-cited-revised",
+      "kind": "protected-cited-capability",
+      "tenant": "custom-tenant_1",
+      "otherTenant": "other-tenant_2",
+      "owner": "originator",
+      "reviewer": "citation-reviewer",
+      "capability": "inventory-citations@1",
+      "resource": {
+        "assetId": "asset-1",
+        "expectedVersion": 7
+      },
+      "originalArgs": {
+        "quantity": 5,
+        "note": "approved change"
+      },
+      "approvedArgs": {
+        "quantity": 5,
+        "note": "approved change"
+      },
+      "result": "unknown",
+      "receiptDisposition": "receipt_found",
+      "destination": "http://127.0.0.1:8092",
+      "reconciler": "citation-observer",
+      "evidenceContent": "fixture asset evidence: version 7",
+      "referenceId": "asset-proof",
+      "sourceRevision": 1,
+      "originalRanges": [
+        {
+          "field": "quantity",
+          "startByte": 0,
+          "endByte": 7
+        },
+        {
+          "field": "note",
+          "startByte": 8,
+          "endByte": 13
+        }
+      ],
+      "revisedRanges": [
+        {
+          "field": "quantity",
+          "startByte": 14,
+          "endByte": 22
+        },
+        {
+          "field": "note",
+          "startByte": 8,
+          "endByte": 13
+        }
+      ]
+    }
+  ]
+}

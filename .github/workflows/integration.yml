@@ -1,0 +1,202 @@
+name: Offline integration
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['24.24.0', '26.13.1']
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Install locked workspace and isolated runtime dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          npm --prefix runtime-fixture ci --no-audit --no-fund
+      - name: Check workspace types and offline application contracts
+        run: |
+          npm run typecheck
+          npm test
+          node --test runtime-fixture/run-service/inspector-host.test.mjs
+          node --test scripts/scoped-browser-cancellation.test.mjs scripts/scoped-browser-lifecycle.test.mjs scripts/replay-scoped-histories.test.mjs
+      - name: Verify authenticated public summary with a disposable PostgreSQL cluster
+        run: node scripts/verify-public-summary.mjs
+      - name: Build the shared web app outside the checkout
+        run: npm run build -w @isnt/web -- --outDir "$RUNNER_TEMP/isnt-web" --emptyOutDir
+      - name: Verify the source-independent shared release package
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test runtime-fixture/scripts/prepare-shared-release.test.mjs
+          npm --prefix runtime-fixture run build:release
+          candidate="$RUNNER_TEMP/isnt-shared-candidate"
+          node runtime-fixture/scripts/prepare-shared-release.mjs --repo "$GITHUB_WORKSPACE" --shared-dist runtime-fixture/shared-dist --web "$RUNNER_TEMP/isnt-web" --out "$candidate" --revision "$GITHUB_SHA"
+          trap 'rm -rf -- "$candidate/node_modules"' EXIT
+          cd "$candidate"
+          npm ci --omit=dev --no-audit --no-fund
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFile, realpath } from 'node:fs/promises';
+          import { createRequire } from 'node:module';
+          import { resolve, sep } from 'node:path';
+          const root = await realpath('node_modules');
+          const require = createRequire(resolve('package.json'));
+          const pkg = JSON.parse(await readFile('package.json', 'utf8'));
+          for (const dependency of Object.keys(pkg.dependencies)) {
+            assert.ok((await realpath(require.resolve(dependency))).startsWith(root + sep), dependency);
+          }
+          NODE
+          node scripts/verify-shared-release.mjs
+          rm -rf -- "$candidate/node_modules"
+          trap - EXIT
+          node scripts/prepare-shared-release.mjs --verify .
+      - name: Retain the verified source-independent shared candidate
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: shared-build-${{ github.sha }}-node-${{ matrix.node }}
+          retention-days: 7
+          if-no-files-found: error
+          path: ${{ runner.temp }}/isnt-shared-candidate
+      - name: Compile fresh runtime and shared service, test, and replay recorded histories
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture_root=$(mktemp -d "$RUNNER_TEMP/isnt-runtime.XXXXXX")
+          cp -R runtime-fixture/src runtime-fixture/histories "$fixture_root/"
+          mkdir "$fixture_root/observability"
+          cp runtime-fixture/observability/hook.mjs runtime-fixture/observability/projection.mjs "$fixture_root/observability/"
+          ln -s "$GITHUB_WORKSPACE/runtime-fixture/node_modules" "$fixture_root/node_modules"
+          runtime-fixture/node_modules/.bin/tsc -p runtime-fixture/tsconfig.json --outDir "$fixture_root/dist"
+          node --test "$fixture_root"/dist/test/*.test.js
+          RUNTIME_REPLAY_REPORT_DIR="$fixture_root/reports" node "$fixture_root/dist/src/replay.js"
+      - name: Verify and grade shared run service and reviewed effects with disposable PostgreSQL
+        run: |
+          node --test runtime-fixture/quality/scoped/test/gate.test.mjs
+          npm run test:scoped-runs -- --quality-out "$RUNNER_TEMP/isnt-scoped-quality.json"
+      - name: Verify bounded protected load and logical restore
+        run: |
+          npm run test:scoped-load -- --access tenant-map --out "$RUNNER_TEMP/isnt-load.json"
+          npm run test:scoped-restore -- --out "$RUNNER_TEMP/isnt-restore.json"
+      - name: Verify journaled report retirement and older terminal backup reconciliation
+        run: npm run test:scoped-restore -- --retirement --out "$RUNNER_TEMP/isnt-retirement.json"
+      - name: Verify 1,000 reviewed commit observations at bounded protected load
+        if: matrix.node == '26.13.1'
+        run: npm run test:scoped-load -- --access tenant-map --workload reviewed --out "$RUNNER_TEMP/isnt-reviewed-load.json"
+      - name: Verify controlled telemetry cardinality and outage recovery
+        if: matrix.node == '24.24.0'
+        env:
+          ISNT_TELEMETRY_QUALIFICATION_REPORT: ${{ runner.temp }}/isnt-telemetry.json
+        run: npm run test:runtime-telemetry
+      - name: Retain synthetic controlled qualification results
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: scoped-qualification-node-${{ matrix.node }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/isnt-load.json
+            ${{ runner.temp }}/isnt-reviewed-load.json
+            ${{ runner.temp }}/isnt-restore.json
+            ${{ runner.temp }}/isnt-retirement.json
+            ${{ runner.temp }}/isnt-scoped-quality.json
+            ${{ runner.temp }}/isnt-telemetry.json
+      - name: Qualify a generated application with fresh locked dependencies
+        if: matrix.node == '24.24.0'
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          scaffold_root=$(mktemp -d "$RUNNER_TEMP/isnt-scaffold.XXXXXX")
+          npm run generate -- --source --out "$scaffold_root/application" --name generated-ci
+          cmp LICENSE "$scaffold_root/application/LICENSE"
+          cmp runtime-fixture/LICENSE "$scaffold_root/application/runtime-fixture/LICENSE"
+          cmp package-lock.json "$scaffold_root/application/package-lock.json"
+          cmp runtime-fixture/package-lock.json "$scaffold_root/application/runtime-fixture/package-lock.json"
+          cd "$scaffold_root/application"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { createHash } from 'node:crypto';
+          import { readFile } from 'node:fs/promises';
+          import { resolve } from 'node:path';
+          const manifest = JSON.parse(await readFile('source-manifest.json', 'utf8'));
+          const files = new Map(manifest.files.map(file => [file.path, file.sha256]));
+          for (const path of [
+            'docs/landing/assets/mark.svg',
+            'docs/landing/assets/archivo-apostrophe.woff2',
+            'docs/landing/assets/ibm-plex-mono-regular-latin.woff2',
+            'docs/landing/assets/inter-tight-latin.woff2',
+            'docs/landing/assets/Archivo-OFL.txt',
+            'docs/landing/assets/IBMPlexMono-OFL.txt',
+            'docs/landing/assets/Inter-Tight-OFL.txt',
+            'runtime-fixture/run-service/REPORT_MODULES.md',
+            'runtime-fixture/run-service/REVIEWED_CAPABILITIES.md',
+            'runtime-fixture/src/reviewed-capabilities.ts',
+            'runtime-fixture/src/reviewed-orchestration.ts',
+            'runtime-fixture/run-service/test/reviewed-capabilities.test.ts',
+          ]) assert.ok(files.has(path), `Missing source: ${path}`);
+          for (const [path, sha256] of files) {
+            const original = await readFile(resolve(process.env.GITHUB_WORKSPACE, path));
+            assert.equal(createHash('sha256').update(original).digest('hex'), sha256, path);
+            assert.equal(createHash('sha256').update(await readFile(path)).digest('hex'), sha256, path);
+          }
+          console.log(`Verified ${files.size} copied source paths and hashes.`);
+          NODE
+          npm ci --no-audit --no-fund
+          npm --prefix runtime-fixture ci --no-audit --no-fund
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { realpath } from 'node:fs/promises';
+          import { resolve } from 'node:path';
+          for (const [scope, names] of [
+            ['apps', ['server', 'web']],
+            ['packages', ['cli', 'contracts', 'evals', 'routing', 'telemetry', 'tools']],
+          ]) {
+            for (const name of names) {
+              assert.equal(await realpath(`node_modules/@isnt/${name}`), resolve(scope, name));
+            }
+          }
+          NODE
+          npm run format:check
+          npm run lint
+          npm run test:architecture
+          npm run typecheck
+          npm run build
+          npm --prefix runtime-fixture run build:release
+          node runtime-fixture/scripts/verify-shared-release.mjs runtime-fixture apps/web/dist
+          node --test runtime-fixture/quality/scoped/test/gate.test.mjs scripts/replay-scoped-histories.test.mjs
+          npm run test:scoped-runs -- --quality-out "$RUNNER_TEMP/isnt-generated-scoped-quality.json"
+      - name: Retain generated scoped quality report
+        if: matrix.node == '24.24.0' && always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: generated-scoped-quality-${{ github.sha }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/isnt-generated-scoped-quality.json
+      - name: Verify frozen model fixtures and offline quality contracts
+        run: |
+          node packages/evals/model-harness/cli.mjs verify
+          node --test packages/evals/model-harness/test/unit.check.mjs runtime-fixture/observability/test/*.test.mjs

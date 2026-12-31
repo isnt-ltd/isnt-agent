@@ -1,0 +1,103 @@
+name: isnt-observability-fixture
+x-runtime: &runtime
+  profiles: [observability]
+  restart: 'no'
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 128
+  logging: { driver: local, options: { max-size: 2m, max-file: '2' } }
+services:
+  ingress:
+    <<: *runtime
+    image: node:22.23.4-bookworm-slim@sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d
+    user: '1000:1000'
+    command: [node, /app/ingress.mjs]
+    volumes: ['./ingress.mjs:/app/ingress.mjs:ro', './projection.mjs:/app/projection.mjs:ro']
+    ports: ['127.0.0.1:24318:4318']
+    networks: [default, access]
+    mem_limit: 128m
+    cpus: 0.5
+    depends_on: [collector]
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:4318/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+  collector:
+    <<: *runtime
+    image: otel/opentelemetry-collector-contrib:0.167.0@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0
+    user: '10001:10001'
+    command: [--config=/etc/otel/config.yaml]
+    volumes: ['./collector.yaml:/etc/otel/config.yaml:ro']
+    mem_limit: 256m
+    cpus: 0.5
+    depends_on: [tempo]
+  prometheus:
+    <<: *runtime
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    user: '65534:65534'
+    command:
+      [
+        --config.file=/etc/prometheus/prometheus.yaml,
+        --storage.tsdb.path=/prometheus,
+        --storage.tsdb.retention.time=6h,
+        --storage.tsdb.retention.size=96MB,
+      ]
+    volumes:
+      [
+        './prometheus.yaml:/etc/prometheus/prometheus.yaml:ro',
+        './projection-alerts.yaml:/etc/prometheus/projection-alerts.yaml:ro',
+      ]
+    tmpfs: ['/prometheus:uid=65534,gid=65534,mode=0700,size=134217728']
+    ports: ['127.0.0.1:24390:9090']
+    networks: [default, access]
+    mem_limit: 256m
+    cpus: 0.5
+  tempo:
+    <<: *runtime
+    image: grafana/tempo:3.1.2@sha256:9864b014568ad47fb5e8aab0a7b177c93fd4c0de73d80b2d7375a17cf0b0a731
+    user: '10001:10001'
+    command: [-config.file=/etc/tempo.yaml]
+    volumes: ['./tempo.yaml:/etc/tempo.yaml:ro']
+    tmpfs: ['/var/tempo:uid=10001,gid=10001,mode=0700,size=134217728']
+    ports: ['127.0.0.1:24320:3200']
+    networks: [default, access]
+    mem_limit: 384m
+    cpus: 0.5
+  grafana:
+    <<: *runtime
+    image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+    user: '472:472'
+    ports: ['127.0.0.1:24300:3000']
+    networks: [default, access]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: 'true'
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: 'true'
+      GF_AUTH_BASIC_ENABLED: 'false'
+      GF_AUTH_DISABLE_SIGNOUT_MENU: 'true'
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: 'true'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
+      GF_PLUGINS_PREINSTALL_DISABLED: 'true'
+      GF_NEWS_NEWS_FEED_ENABLED: 'false'
+    volumes: ['./grafana:/etc/grafana/provisioning:ro']
+    tmpfs:
+      [
+        '/var/lib/grafana:uid=472,gid=472,mode=0700,size=134217728',
+        '/tmp:uid=472,gid=472,mode=0700,size=16777216',
+      ]
+    mem_limit: 384m
+    cpus: 0.5
+    depends_on: [prometheus, tempo]
+networks:
+  default: { internal: true }
+  access: {}

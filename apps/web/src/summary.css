@@ -1,0 +1,23 @@
+.ia-summary { max-width: 46rem; margin: 3rem auto; padding: 0 1.25rem; font-family: system-ui, sans-serif; color: #182b45; }
+.ia-summary header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.ia-summary h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); }
+.ia-summary form { display: grid; gap: .75rem; margin: 1rem 0; }
+.ia-summary input, .ia-summary textarea { box-sizing: border-box; width: 100%; padding: .8rem; border: 1px solid #61758a; border-radius: .35rem; font: inherit; }
+.ia-summary button { justify-self: start; min-height: 2.75rem; padding: .5rem .85rem; cursor: pointer; }
+.ia-summary article { margin-top: 1.5rem; border-top: 1px solid #b7c6d5; }
+.ia-summary article p { white-space: pre-wrap; overflow-wrap: anywhere; }
+:root { color-scheme: light dark; background: #fff; color: #182b45; }
+.ia-summary button { border: 1px solid #61758a; border-radius: .35rem; font: inherit; color: #182b45; background: #fff; }
+.ia-summary .ia-primary { border-color: #244e78; background: #244e78; color: #fff; }
+.ia-summary button:disabled { background: #e7ecf1; color: #4e6174; border-color: #adbac7; cursor: default; }
+.ia-summary :focus-visible { outline: 3px solid #1576cd; outline-offset: 3px; }
+@media (prefers-color-scheme: dark) {
+  :root { background: #14202e; color: #e7edf4; }
+  .ia-summary { color: #e7edf4; }
+  .ia-summary textarea, .ia-summary input, .ia-summary button { background: #1c2d40; color: #edf3fa; border-color: #8ca3b9; }
+  .ia-summary .ia-primary { background: #b1d6ff; color: #15293c; }
+  .ia-summary button:disabled { background: #293b4c; color: #c4d1dc; }
+}
+
+.ia-summary .ia-ack { display: flex; align-items: flex-start; gap: .6rem; }
+.ia-summary .ia-ack input { width: auto; flex: 0 0 auto; margin-top: .3rem; }

@@ -1,0 +1,36 @@
+{
+  "name": "@isnt/web",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css",
+    "./operator": "./src/operator/index.ts",
+    "./operator.css": "./src/operator/operator.css",
+    "./scoped": "./src/shared-run/scoped.tsx",
+    "./scoped.css": "./src/shared-run/shared-run.css"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "test:scoped-workspace": "node --test test/scoped-workspace.browser.mjs",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@isnt/contracts": "*",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.0",
+    "tsx": "^4.23.0",
+    "vite": "^8.4.5"
+  }
+}

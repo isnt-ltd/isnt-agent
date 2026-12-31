@@ -1,0 +1,40 @@
+{
+  "name": "@isnt/runtime-fixture",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Isolated synthetic Temporal runtime boundary; not production auth or deployment",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && esbuild operator/app.jsx --bundle --minify --outfile=operator-dist/app.js",
+    "build:release": "tsc -p tsconfig.release.json",
+    "build:shared": "tsc -p run-service/tsconfig.json --outDir shared-dist",
+    "start:shared": "node shared-dist/run-service/src/main.js",
+    "start:shared-dispatcher": "node shared-dist/run-service/src/dispatcher-main.js",
+    "start:shared-worker": "node shared-dist/src/worker.js",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "test:postgres": "npm run build && node --test dist/test/effect-store.postgres.js",
+    "test:integration": "node scripts/verify.mjs",
+    "test:replay": "npm run build && node dist/src/replay.js",
+    "test:upgrade": "node scripts/verify-upgrade.mjs",
+    "test:runner-telemetry": "node scripts/verify-runner-telemetry.mjs",
+    "test:operator": "node scripts/verify-operator.mjs",
+    "operator:seed": "node scripts/operator-seed.mjs"
+  },
+  "dependencies": {
+    "@temporalio/activity": "1.28.0",
+    "@temporalio/client": "1.28.0",
+    "@temporalio/common": "1.28.0",
+    "@temporalio/worker": "1.28.0",
+    "@temporalio/workflow": "1.28.0",
+    "pg": "8.23.1",
+    "zod": "4.6.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "typescript": "5.9.3",
+    "esbuild": "0.28.2"
+  }
+}

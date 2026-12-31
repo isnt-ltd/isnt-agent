@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {"outDir": "shared-dist"},
+  "include": ["src/**/*.ts", "run-service/src/**/*.ts"],
+  "exclude": ["test", "run-service/test", "node_modules"]
+}

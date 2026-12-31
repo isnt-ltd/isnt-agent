@@ -1,0 +1,7 @@
+node_modules
+dist
+operator-dist
+.artifacts
+.git
+.env*
+*.log

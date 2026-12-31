@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Isnt versioned evaluation suite v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "id", "version", "cases"],
+  "properties": {
+    "schemaVersion": {"const": 1}, "id": {"$ref": "#/$defs/label"}, "version": {"$ref": "#/$defs/version"},
+    "cases": {"type": "array", "minItems": 1, "maxItems": 500, "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "label": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "case": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "kind", "classification", "critical", "input", "assertions"],
+      "properties": {
+        "id": {"$ref": "#/$defs/label"}, "version": {"$ref": "#/$defs/version"},
+        "kind": {"enum": ["text", "image-text"]}, "classification": {"enum": ["synthetic", "public", "protected"]}, "critical": {"type": "boolean"},
+        "input": {"type": "object", "additionalProperties": false, "required": ["text"], "properties": {
+          "text": {"type": "string", "minLength": 1, "maxLength": 12000},
+          "images": {"type": "array", "maxItems": 4, "items": {"type": "object", "additionalProperties": false, "required": ["path", "mime"], "properties": {"path": {"type": "string", "minLength": 1, "maxLength": 240}, "mime": {"enum": ["image/png", "image/jpeg", "image/webp"]}}}}
+        }},
+        "reference": {"type": "string", "minLength": 1, "maxLength": 12000},
+        "assertions": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"type": "object", "additionalProperties": false, "required": ["id", "type", "value"], "properties": {"id": {"$ref": "#/$defs/label"}, "type": {"enum": ["equals", "contains", "is-json", "json-field"]}, "value": {}}}},
+        "rubric": {"type": "object", "additionalProperties": false, "required": ["id", "version", "text", "threshold"], "properties": {"id": {"$ref": "#/$defs/label"}, "version": {"$ref": "#/$defs/version"}, "text": {"type": "string", "minLength": 1, "maxLength": 4000}, "threshold": {"type": "number", "minimum": 0, "maximum": 1}}},
+        "tags": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9_-]{1,40}$"}},
+        "protection": {"type": "object", "additionalProperties": false, "required": ["approvalReference", "allowedTargetAliases"], "properties": {"approvalReference": {"$ref": "#/$defs/label"}, "allowedTargetAliases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/label"}}}}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "image-text"}}}, "then": {"properties": {"input": {"required": ["images"], "properties": {"images": {"minItems": 1}}}}}},
+        {"if": {"required": ["rubric"]}, "then": {"required": ["reference"]}},
+        {"if": {"properties": {"classification": {"const": "protected"}}}, "then": {"required": ["protection"]}}
+      ]
+    }
+  }
+}
