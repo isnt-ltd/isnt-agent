@@ -1,0 +1,4 @@
+[
+  {"id":"tool-lookup","command":"/tool demo_lookup","toolName":"demo_lookup","resultKind":"demo-lookup"},
+  {"id":"tool-compare","command":"/tool compare_screenshots","toolName":"compare_screenshots","resultKind":"pixel-diff"}
+]

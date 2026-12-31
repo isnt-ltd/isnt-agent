@@ -1,0 +1,55 @@
+{
+  "name": "isnt-agent",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "TypeScript framework for durable agent jobs, human review and host-controlled tools",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,web \"npm run dev -w @isnt/server\" \"npm run dev -w @isnt/web\"",
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "node scripts/engineering/check-lint.mjs",
+    "format:check": "node scripts/engineering/check-format.mjs",
+    "format:changed": "node scripts/engineering/check-format.mjs --write",
+    "test:architecture": "node --test scripts/engineering/check-architecture.test.mjs",
+    "eval": "tsx packages/evals/src/cli.ts",
+    "generate": "tsx packages/cli/src/index.ts",
+    "agent": "tsx packages/cli/src/index.ts",
+    "check": "npm run typecheck && npm test && npm run build && npm run eval",
+    "test:docker": "tsx scripts/verify-docker.ts",
+    "demo:tools": "tsx scripts/demo-tools.ts",
+    "test:telemetry": "tsx scripts/verify-telemetry.ts",
+    "test:routing": "tsx scripts/verify-routing.ts",
+    "test:features": "tsx scripts/verify-features.ts",
+    "test:scoped-runs": "node scripts/verify-scoped-runs.mjs",
+    "test:scoped-load": "node scripts/verify-scoped-load.mjs",
+    "test:scoped-restore": "node scripts/verify-scoped-restore.mjs",
+    "test:runtime-telemetry": "node --test runtime-fixture/observability/test/qualification.check.mjs",
+    "demo:scoped-browser": "node scripts/scoped-browser.mjs --serve",
+    "test:scoped-browser": "node scripts/scoped-browser.mjs --check"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "axe-core": "4.14.1",
+    "concurrently": "^10.1.0",
+    "oxlint": "1.98.0",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3",
+    "tsx": "^4.23.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "vite": "$vite"
+  }
+}

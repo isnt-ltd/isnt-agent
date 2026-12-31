@@ -1,0 +1,156 @@
+.estimate-draft {
+  color: var(--ink);
+  background: var(--surface, #eaf1f8);
+  border: 1px solid var(--line, #cad7e5);
+  border-radius: 12px;
+  padding: 18px;
+  margin-block: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  min-width: 0;
+}
+.estimate-draft p {
+  margin: 8px 0;
+  color: var(--muted, #526a81);
+}
+.estimate-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.estimate-title h2,
+.estimate-concept h3 {
+  margin: 0;
+  font-family: InstrumentSans, sans-serif;
+}
+.estimate-title span {
+  color: var(--accent, #2456d8);
+  font-size: 12px;
+  font-weight: 600;
+}
+.estimate-draft .estimate-address {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.estimate-rate-card {
+  border: 1px solid var(--line, #cad7e5);
+  border-radius: 8px;
+  padding: 12px;
+  margin: 16px 0 8px;
+}
+.estimate-rate-card summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent, #2456d8);
+}
+.estimate-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  gap: 10px;
+  margin-block: 12px;
+}
+.estimate-fields label {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  font-weight: 600;
+}
+.estimate-fields input,
+.estimate-fields select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid #a5b8cc;
+  border-radius: 6px;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+  padding: 8px;
+}
+.estimate-fields input::placeholder {
+  color: var(--muted);
+}
+.estimate-draft button {
+  border: 1px solid var(--accent, #2456d8);
+  border-radius: 6px;
+  color: #fff;
+  background: var(--accent, #2456d8);
+  padding: 10px 14px;
+  min-height: 42px;
+  font-weight: 700;
+}
+.estimate-draft button.estimate-secondary {
+  color: var(--accent, #2456d8);
+  background: transparent;
+  font-weight: 600;
+  text-align: left;
+}
+.estimate-draft .estimate-error {
+  color: var(--warning, #a23d20);
+}
+.estimate-draft .estimate-note {
+  color: var(--accent, #2456d8);
+}
+.estimate-table {
+  overflow-x: auto;
+  margin-block: 12px;
+}
+.estimate-table table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.estimate-table th,
+.estimate-table td {
+  padding: 8px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--line, #cad7e5);
+}
+.estimate-table th small {
+  display: block;
+  color: var(--muted, #526a81);
+  font-weight: 400;
+}
+.estimate-table tfoot {
+  color: var(--accent, #2456d8);
+  font-weight: 700;
+}
+.estimate-concept {
+  padding-block: 10px;
+  border-top: 1px solid var(--line, #cad7e5);
+}
+.estimate-concept svg {
+  display: block;
+  width: min(100%, 360px);
+  aspect-ratio: 1;
+  margin: 12px auto;
+  background: #fff;
+  border-radius: 6px;
+}
+.estimate-review {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 600;
+  margin-block: 15px;
+}
+.estimate-review input {
+  accent-color: var(--accent, #2456d8);
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  margin: 0;
+}
+.estimate-footer {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.estimate-footer small {
+  color: var(--muted, #526a81);
+}

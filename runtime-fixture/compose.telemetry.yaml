@@ -1,0 +1,10 @@
+# Explicit opt-in override; does not start or alter the observability project.
+services:
+  worker:
+    environment:
+      RUNTIME_TELEMETRY_ENABLED: "true"
+    networks: [default, telemetry]
+networks:
+  telemetry:
+    external: true
+    name: isnt-observability-fixture_default

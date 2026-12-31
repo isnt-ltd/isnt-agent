@@ -1,0 +1,15 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+condition = "AND"
+regexTarget = "secret"
+paths = ['^scripts/engineering/format-baseline\.json$']
+regexes = [
+  '^0cba2f2aeb5daa20fb11d5871ba3ad5bb9fc0e29e601a12cbedb5f9a6f46afdf$',
+  '^ee469ef289c9f9df13b889fe84d2601d5a021e29adb5f517fd4ee7f7b8890598$',
+  '^275f7ecbaf8abe24eadf80e4b5369d4e87338cd34a396a6e25b722fd853ee8a5$',
+]

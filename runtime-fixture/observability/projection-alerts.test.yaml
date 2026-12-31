@@ -1,0 +1,183 @@
+rule_files:
+  - projection-alerts.yaml
+evaluation_interval: 10s
+tests:
+  - name: healthy counters and scrape remain clear
+    interval: 10s
+    input_series:
+      - series: 'up{job="projection_ingress",instance="ingress:4318"}'
+        values: '1+0x25'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="accepted"}'
+        values: '0+1x25'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="rejected"}'
+        values: '0+0x25'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="upstream_failed"}'
+        values: '0+0x25'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: IsntProjectionUpstreamRequestFailure
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: IsntProjectionIngressScrapeDown
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: IsntProjectionIngressNoData
+        exp_alerts: []
+
+  - name: upstream failure warns then recovers after the recent window
+    interval: 10s
+    input_series:
+      - series: 'up{job="projection_ingress",instance="ingress:4318"}'
+        values: '1+0x25'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="accepted"}'
+        values: '0+1x25'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="rejected"}'
+        values: '0+0x25'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="upstream_failed"}'
+        values: '0 0 1 1+0x22'
+    alert_rule_test:
+      - eval_time: 10s
+        alertname: IsntProjectionUpstreamRequestFailure
+        exp_alerts: []
+      - eval_time: 30s
+        alertname: IsntProjectionUpstreamRequestFailure
+        exp_alerts:
+          - exp_labels:
+              job: projection_ingress
+              instance: ingress:4318
+              result: upstream_failed
+              severity: warning
+            exp_annotations:
+              summary: OTLP projection upstream requests failed in the last minute
+      - eval_time: 2m
+        alertname: IsntProjectionUpstreamRequestFailure
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: IsntProjectionIngressNoData
+        exp_alerts: []
+
+  - name: process counter reset does not manufacture an upstream failure
+    interval: 10s
+    input_series:
+      - series: 'up{job="projection_ingress",instance="ingress:4318"}'
+        values: '1+0x25'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="accepted"}'
+        values: '0+1x25'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="rejected"}'
+        values: '0+0x25'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="upstream_failed"}'
+        values: '7 7 0 0 1 1+0x20'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: IsntProjectionUpstreamRequestFailure
+        exp_alerts: []
+      - eval_time: 50s
+        alertname: IsntProjectionUpstreamRequestFailure
+        exp_alerts:
+          - exp_labels:
+              job: projection_ingress
+              instance: ingress:4318
+              result: upstream_failed
+              severity: warning
+            exp_annotations:
+              summary: OTLP projection upstream requests failed in the last minute
+      - eval_time: 2m
+        alertname: IsntProjectionUpstreamRequestFailure
+        exp_alerts: []
+
+  - name: down scrape waits two minutes then clears on recovery
+    interval: 10s
+    input_series:
+      - series: 'up{job="projection_ingress",instance="ingress:4318"}'
+        values: '1 0+0x13 1+0x10'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="accepted"}'
+        values: '0+0x25'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="rejected"}'
+        values: '0+0x25'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="upstream_failed"}'
+        values: '0+0x25'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: IsntProjectionIngressScrapeDown
+        exp_alerts: []
+      - eval_time: 2m20s
+        alertname: IsntProjectionIngressScrapeDown
+        exp_alerts:
+          - exp_labels:
+              job: projection_ingress
+              instance: ingress:4318
+              severity: warning
+            exp_annotations:
+              summary: OTLP projection ingress scrape has been down for two minutes
+      - eval_time: 2m20s
+        alertname: IsntProjectionIngressNoData
+        exp_alerts: []
+      - eval_time: 2m40s
+        alertname: IsntProjectionIngressScrapeDown
+        exp_alerts: []
+
+  - name: absent projection scrape is no-data despite an unrelated healthy job
+    interval: 10s
+    input_series:
+      - series: 'up{job="fixture",instance="collector:8889"}'
+        values: '1+0x25'
+      - series: 'up{job="projection_ingress",instance="ingress:4318"}'
+        values: '_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 1+0x10'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="accepted"}'
+        values: '_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 0+0x10'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="rejected"}'
+        values: '_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 0+0x10'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="upstream_failed"}'
+        values: '_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 0+0x10'
+    alert_rule_test:
+      - eval_time: 1m50s
+        alertname: IsntProjectionIngressNoData
+        exp_alerts: []
+      - eval_time: 2m10s
+        alertname: IsntProjectionIngressNoData
+        exp_alerts:
+          - exp_labels:
+              job: projection_ingress
+              severity: warning
+            exp_annotations:
+              summary: OTLP projection ingress scrape or required counters are missing
+      - eval_time: 2m10s
+        alertname: IsntProjectionIngressScrapeDown
+        exp_alerts: []
+      - eval_time: 2m10s
+        alertname: IsntProjectionUpstreamRequestFailure
+        exp_alerts: []
+      - eval_time: 2m40s
+        alertname: IsntProjectionIngressNoData
+        exp_alerts: []
+
+  - name: successful scrape missing one required counter is still no-data
+    interval: 10s
+    input_series:
+      - series: 'up{job="projection_ingress",instance="ingress:4318"}'
+        values: '1+0x25'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="accepted"}'
+        values: '0+0x25'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="rejected"}'
+        values: '0+0x25'
+      - series: 'isnt_projection_requests_total{job="projection_ingress",instance="ingress:4318",result="upstream_failed"}'
+        values: '_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 0+0x10'
+    alert_rule_test:
+      - eval_time: 1m50s
+        alertname: IsntProjectionIngressNoData
+        exp_alerts: []
+      - eval_time: 2m10s
+        alertname: IsntProjectionIngressNoData
+        exp_alerts:
+          - exp_labels:
+              job: projection_ingress
+              instance: ingress:4318
+              severity: warning
+            exp_annotations:
+              summary: OTLP projection ingress scrape or required counters are missing
+      - eval_time: 2m10s
+        alertname: IsntProjectionIngressScrapeDown
+        exp_alerts: []
+      - eval_time: 2m40s
+        alertname: IsntProjectionIngressNoData
+        exp_alerts: []

@@ -1,0 +1,60 @@
+name: Eval quality
+
+on:
+  pull_request:
+    paths:
+      - packages/evals/model-harness/**
+      - packages/evals/package.json
+      - runtime-fixture/quality/package.json
+      - runtime-fixture/quality/package-lock.json
+      - .github/workflows/eval-quality.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-quality-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  offline-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate frozen fixtures and unit/regression contracts with preinstalled Node
+        run: |
+          node --version
+          node packages/evals/model-harness/cli.mjs verify
+          node --test packages/evals/model-harness/test/unit.check.mjs
+
+  clean-installed-engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26.13.1'
+          package-manager-cache: false
+      - name: Install only locked evaluation dependencies
+        run: npm --prefix runtime-fixture/quality ci --workspaces=false --ignore-scripts --no-audit --no-fund
+      - name: Exercise installed engine, replay and explicit baseline rejection contracts
+        run: |
+          mkdir -p "$RUNNER_TEMP/isnt-eval-home"
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP/isnt-eval-home" TMPDIR="$RUNNER_TEMP" LANG=C \
+            ISNT_PROMPTFOO_ROOT="$GITHUB_WORKSPACE/runtime-fixture/quality/node_modules/promptfoo" \
+            node packages/evals/model-harness/scripts/verify-local.mjs
+      - name: Retain synthetic offline verification evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: offline-model-engine-${{ github.sha }}
+          retention-days: 7
+          if-no-files-found: warn
+          include-hidden-files: true
+          path: packages/evals/model-harness/.artifacts/verification/*/verification.json

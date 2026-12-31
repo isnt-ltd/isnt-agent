@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {"rootDir":"..","outDir":"../../.artifacts/shared-run/dist"},
+  "include": ["src/**/*.ts","test/**/*.ts","../src/**/*.ts"]
+}

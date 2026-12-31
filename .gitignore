@@ -1,0 +1,27 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.DS_Store
+.artifacts/
+*.tsbuildinfo
+*.log
+
+# Local credentials, databases and evaluation inputs
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite*
+*.db
+*.db-*
+.npmrc
+.claude/
+.agents/
+**/holdout/
+**/holdouts/
+**/private/
+**/secrets/
+**/credentials/

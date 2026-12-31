@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "suiteId": "synthetic-smoke",
+  "version": "1.0.0",
+  "sourceSha256": "ec928d87ba70bd64c375b7acc4e1fd49c72947893569389b984ca8a304f1c2fa",
+  "cases": [
+    {
+      "id": "text-label",
+      "version": "1.0.0",
+      "caseHash": "7ee7e618dfcc39734140cee1035fc63e13cfe0c3e2523dc0c1194928dcd6426f",
+      "assets": []
+    },
+    {
+      "id": "missing-evidence",
+      "version": "1.0.0",
+      "caseHash": "1eaeb04041b570e740648ce16c6bb44f73ea888caa1874840ceea8e683d3c2e6",
+      "assets": []
+    },
+    {
+      "id": "grounded-text",
+      "version": "1.0.0",
+      "caseHash": "9443fd602b3bcca5f198598088a7d5055842c38f1c58f4eb822ad533ee64088e",
+      "assets": []
+    },
+    {
+      "id": "solid-color",
+      "version": "1.0.0",
+      "caseHash": "9b29b1a73eabbc6f94f4f21417ef344c18e240c8400c53bc833c559ff0629357",
+      "assets": [
+        {
+          "path": "red.png",
+          "mime": "image/png",
+          "sha256": "5503ff8fef5a4d87e1fe0bdc07254b11153a86debfa97500641c7abbf93357ef",
+          "bytes": 80
+        }
+      ]
+    }
+  ],
+  "suiteHash": "25bddf4d90e0735c5035c5ecd66e116f06b82176bc5993e5de850fbda470f8ae"
+}

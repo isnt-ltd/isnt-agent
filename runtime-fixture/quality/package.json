@@ -1,0 +1,21 @@
+{
+  "name": "@isnt/runtime-fixture-quality",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "test": "node --test scoped/test/*.test.mjs"
+  },
+  "devDependencies": {
+    "promptfoo": "0.128.0"
+  },
+  "overrides": {
+    "promptfoo": {
+      "glob": "15.0.20"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# Explicit local JSONL opt-in: docker compose -f compose.yaml -f compose.telemetry.yaml ...
+# No exporter, external network, or observability stack is enabled.
+services:
+  server:
+    environment:
+      TELEMETRY_ENABLED: "true"
+      TRACE_PATH: /var/lib/isnt-agent/telemetry/traces.jsonl
+    volumes:
+      - teaching-traces:/var/lib/isnt-agent/telemetry
+volumes:
+  teaching-traces:

@@ -1,0 +1,92 @@
+[
+  {
+    "filename": "apps/server/test/typed-result.test.ts",
+    "code": "eslint(no-unsafe-optional-chaining)",
+    "message": "Unsafe usage of optional chaining"
+  },
+  {
+    "filename": "apps/web/src/shared-run/scoped.tsx",
+    "code": "eslint(no-control-regex)",
+    "message": "Unexpected control character"
+  },
+  {
+    "filename": "packages/evals/model-harness/cli.mjs",
+    "code": "eslint(no-unused-vars)",
+    "message": "Identifier 'writeFile' is imported but never used."
+  },
+  {
+    "filename": "packages/evals/model-harness/core.mjs",
+    "code": "eslint(no-unused-vars)",
+    "message": "Identifier 'extname' is imported but never used."
+  },
+  {
+    "filename": "packages/evals/model-harness/core.mjs",
+    "code": "eslint(no-unused-vars)",
+    "message": "Variable 'dataUri' is declared but never used. Unused variables should start with a '_'."
+  },
+  {
+    "filename": "packages/evals/model-harness/test/engine.check.mjs",
+    "code": "eslint(no-unused-vars)",
+    "message": "Identifier 'readFile' is imported but never used."
+  },
+  {
+    "filename": "packages/evals/src/index.ts",
+    "code": "eslint(no-useless-escape)",
+    "message": "Unnecessary escape character '\"'"
+  },
+  {
+    "filename": "packages/evals/src/index.ts",
+    "code": "eslint(no-useless-escape)",
+    "message": "Unnecessary escape character '\"'"
+  },
+  {
+    "filename": "packages/evals/src/index.ts",
+    "code": "eslint(no-useless-escape)",
+    "message": "Unnecessary escape character '\"'"
+  },
+  {
+    "filename": "packages/evals/src/index.ts",
+    "code": "eslint(no-useless-escape)",
+    "message": "Unnecessary escape character '\"'"
+  },
+  {
+    "filename": "packages/routing/test/advanced.test.ts",
+    "code": "eslint(no-unsafe-optional-chaining)",
+    "message": "Unsafe usage of optional chaining"
+  },
+  {
+    "filename": "packages/routing/test/advanced.test.ts",
+    "code": "eslint(no-unused-vars)",
+    "message": "Type 'ProviderEvent' is imported but never used."
+  },
+  {
+    "filename": "packages/routing/test/routing.test.ts",
+    "code": "eslint(require-yield)",
+    "message": "This generator function does not have `yield`"
+  },
+  {
+    "filename": "runtime-fixture/src/document-report.ts",
+    "code": "eslint(no-control-regex)",
+    "message": "Unexpected control character"
+  },
+  {
+    "filename": "runtime-fixture/src/operator-store.ts",
+    "code": "eslint(no-unused-vars)",
+    "message": "Identifier 'performance' is imported but never used."
+  },
+  {
+    "filename": "runtime-fixture/src/operator-store.ts",
+    "code": "eslint(no-unused-vars)",
+    "message": "Identifier 'receiptSchema' is imported but never used."
+  },
+  {
+    "filename": "runtime-fixture/src/operator-store.ts",
+    "code": "unicorn(no-useless-fallback-in-spread)",
+    "message": "Empty fallbacks in spreads are unnecessary"
+  },
+  {
+    "filename": "runtime-fixture/src/store.ts",
+    "code": "eslint(no-control-regex)",
+    "message": "Unexpected control characters"
+  }
+]

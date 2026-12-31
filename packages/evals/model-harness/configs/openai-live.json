@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1, "id": "openai-text-vision-smoke",
+  "targets": [
+    {"alias": "candidate", "providerId": "openai:responses:gpt-6-luna", "capabilities": ["text", "image"], "maxOutputTokens": 512, "parameters": {"reasoningEffort": "none"}},
+    {"alias": "alternative", "providerId": "openai:responses:gpt-6.1-terra", "capabilities": ["text", "image"], "maxOutputTokens": 512, "parameters": {"reasoningEffort": "none"}}
+  ],
+  "judge": {"alias": "judge", "providerId": "openai:responses:gpt-6.2-sol", "capabilities": ["text", "image"], "maxOutputTokens": 1024, "parameters": {"reasoningEffort": "low"}},
+  "trials": 1,
+  "limits": {"maxCalls": 12, "timeoutMs": 30000, "maxRunMs": 300000, "maxObservedCostUsd": 0.10},
+  "gate": {"minCasePassRate": 1, "maxRegressions": 0, "maxMeanScoreDrop": 0}
+}
