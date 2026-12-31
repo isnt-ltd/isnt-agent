@@ -1,0 +1,13 @@
+{
+  "extends": "../../packages/routing/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "../../packages/routing/src",
+    "noEmit": false,
+    "noEmitOnError": true,
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true,
+    "sourceMap": false,
+    "declarationMap": false
+  },
+  "include": ["../../packages/routing/src/index.ts"]
+}
