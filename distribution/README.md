@@ -1,6 +1,22 @@
 # Isn't Agent on npm
 
-The first release has two packages for Node.js 24 or later. Both use the same version, set in [the SDK build](agent/build.mjs). Neither package has runtime dependencies.
+## Create a project
+
+Use Node.js 24 or later and a new folder name. The first run needs no API key or database.
+
+```sh
+npm create @isntltd/agent@latest my-agent
+cd my-agent
+npm install
+npm test
+npm start
+```
+
+The starter selects `stock-rule-v1` and prints `Order 8 boxes.` Its [README](create-agent/template/README.md) shows how to change the count and stream an explanation from a local model.
+
+## Use the SDK in an existing project
+
+Run `npm install @isntltd/agent` and try the [local streaming example](agent/README.md#run-a-local-turn). Both packages use the same version, set in [the SDK build](agent/build.mjs). Neither package has runtime dependencies.
 
 - [`@isntltd/agent`](agent/README.md) exports the model routing API, provider adapters, schema checks, delegation and the turn journal. It includes compiled ES modules and TypeScript declarations.
 - [`@isntltd/create-agent`](create-agent/README.md) writes a private TypeScript project that depends on that exact SDK version. The local example runs without credentials and can stream an explanation from a loopback model server.
@@ -33,14 +49,4 @@ done
 
 Inspect the complete inventory, versions and dry runs before releasing. Keep the exact verified archives and their integrity values. The script never publishes. Verify the publishing account owns the intended scope and check both package names and versions on npm. If a version already exists, compare its integrity before taking any action.
 
-After approval, publish the verified SDK archive first with public access. Confirm its version and `dist.integrity` on the registry match `inventory.json` before publishing the initializer archive. Repeat the integrity check for the initializer. Verify the `latest` tag on each package, then test the published pair from an empty directory.
-
-```sh
-npm create @isntltd/agent@latest my-agent
-cd my-agent
-npm install
-npm test
-npm start
-```
-
-The first run should select `stock-rule-v1` and print `Order 8 boxes.` Use a fresh test directory for each run.
+After approval, publish the verified SDK archive first with public access. Confirm its version and `dist.integrity` on the registry match `inventory.json` and that an anonymous download matches the archive before publishing the initializer. Repeat the checks for the initializer. Verify the `latest` tag on each package, then [create a project](#create-a-project) from an empty directory with a fresh npm cache.

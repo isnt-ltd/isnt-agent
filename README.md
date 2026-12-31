@@ -1,14 +1,39 @@
 # Isn't Agent
 
-Isn't Agent is a TypeScript framework for building agents whose work people can inspect, review and resume. Your application defines the job, its evidence and the actions it may take. The framework supplies a streaming chat example, a background run service, model and tool interfaces, and an evaluation harness for comparing models on the same set of cases.
+Isn't Agent is a TypeScript framework for building agents whose work people can inspect, review and resume. Your application defines the job, the evidence it needs and the actions it may take. The framework routes model calls, records what happened and lets a reviewer approve a proposed change before it takes effect.
 
-## Try it locally
+[Try Pool Shark](https://isnt.ltd/poolshark/) · [Developer guides](docs/README.md) · [Application SDK](docs/developers/application-sdk.md)
 
-For a small TypeScript project with model routing, streaming and replay, see the [npm package guide](distribution/README.md). It includes a local test of the initializer and SDK before publication. The commands below exercise the full source checkout.
+## Create your first agent
 
-Use the [pinned Node version](.nvmrc), npm and Git. These commands exercise the framework with synthetic inputs and require no provider credentials.
+With Node.js 24 or later and npm, run these commands in a directory where `my-agent` doesn't exist. The example runs locally without an API key, model server or database.
 
 ```sh
+npm create @isntltd/agent@latest my-agent
+cd my-agent
+npm install
+npm test
+npm start
+```
+
+The starter checks a stock count of 12 boxes against a target of 20. A local rule makes the recommendation. No order is placed.
+
+```text
+Using stock-rule-v1
+Order 8 boxes.
+```
+
+Change `count` in `main.ts` to `'25'` and run `npm start` again. The result changes to `Stock is sufficient.` The tests show how to replay a completed turn without calling the provider again and how a data policy blocks restricted input.
+
+The [initializer](https://www.npmjs.com/package/@isntltd/create-agent) creates a private TypeScript project with the [npm SDK](https://www.npmjs.com/package/@isntltd/agent) pinned to the matching version. For an existing project, run `npm install @isntltd/agent` and follow the [streaming example](distribution/agent/README.md#run-a-local-turn).
+
+## Try the full framework locally
+
+The npm SDK handles model routing, provider adapters, schema checks, delegation and turn replay. Use the source checkout for background jobs, human review, the browser UI and evaluations. You'll need Git, npm and the [pinned Node version](.nvmrc).
+
+```sh
+git clone https://github.com/isnt-ltd/isnt-agent.git
+cd isnt-agent
 npm ci
 npm ci --prefix runtime-fixture
 npm test
@@ -32,7 +57,7 @@ Register a [read-only report](runtime-fixture/run-service/REPORT_MODULES.md) whe
 
 ## Reference application
 
-[Pool Shark](agents/pool-shark/README.md) connects the report service to a map. An operator selects a neighborhood, reviews possible pools in aerial photos and decides which addresses to save. The [application definition](agents/pool-shark/host/application.ts) binds each report to the prepared evidence. The [host](agents/pool-shark/host/local.ts) supplies the service, database and scheduling.
+[Try the live Pool Shark demo](https://isnt.ltd/poolshark/) or [run it locally](agents/pool-shark/README.md). An operator selects a neighborhood, reviews possible pools in aerial photos and decides which addresses to save. The [application definition](agents/pool-shark/host/application.ts) binds each report to the prepared evidence. The [host](agents/pool-shark/host/local.ts) supplies the service, database and scheduling.
 
 The app has a separate install. Its [browser test](agents/pool-shark/README.md#verify) uses synthetic properties and intercepted network requests. Interactive searches use live third-party services. Optional vision review sends images to a paid provider.
 
@@ -122,7 +147,7 @@ The first command typechecks, runs workspace tests, builds and evaluates the API
 
 ## Build an application
 
-Read the [framework guides](docs/README.md) and [distribution plan](docs/distribution.md). This checkout uses local packages. The [npm release tests](distribution/README.md#test-the-release-locally) exercise `npm create @isntltd/agent@latest my-agent` against a temporary registry. The examples above work from source without an npm release.
+Read the [builder guide](docs/building-agents.md) to define a job and its permissions. The [distribution guide](docs/distribution.md) explains which components ship on npm and which need a source checkout.
 
 ## Contribute
 
