@@ -1,3 +1,4 @@
+import { version } from '../version.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -31,7 +32,7 @@ test('packs and runs the routing SDK in a standalone Node and TypeScript project
   const manifest = await readFile(join(stage, 'package.json'), 'utf8');
   const metadata = JSON.parse(manifest);
   assert.equal(metadata.name, '@isntltd/agent');
-  assert.equal(metadata.version, '0.1.0');
+  assert.equal(metadata.version, version);
   assert.equal(metadata.publishConfig.access, 'public');
   assert.equal(metadata.license, 'MIT');
   assert.equal(metadata.dependencies, undefined);

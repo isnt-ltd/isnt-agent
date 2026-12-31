@@ -63,6 +63,13 @@ export async function* runRoutedTurn(options: RunTurnOptions): AsyncGenerator<Ro
   if (checkpoint) {
     if (checkpoint.plan.fingerprint !== turnFingerprint(input))
       throw new RoutingError('turn_input_mismatch');
+    if (
+      input.messages.some((m) => m.dataClass === 'internal') &&
+      checkpoint.plan.candidates.some(
+        ({ route }) => route.provider !== policy.internalTextProviderId,
+      )
+    )
+      throw new RoutingError('data_class_denied');
     validatePinnedReservation(checkpoint.plan, plannedModelUnits);
     if (checkpoint.status === 'running') throw new RoutingError('turn_in_progress_or_interrupted');
     for (const event of checkpoint.events) if (event.sequence > after) yield structuredClone(event);

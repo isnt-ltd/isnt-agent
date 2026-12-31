@@ -58,9 +58,18 @@ export function validateTurn(input: TurnInput, policy: RoutingPolicy): void {
     policy.maxEstimatedCostUsd < 0 ||
     !Array.isArray(policy.allowedProviderIds) ||
     !Array.isArray(policy.allowedDataClasses) ||
-    policy.allowedDataClasses.some((d) => !prototypeDataClasses.includes(d))
+    (policy.internalTextProviderId !== undefined &&
+      (typeof policy.internalTextProviderId !== 'string' ||
+        !policy.internalTextProviderId ||
+        !policy.allowNetwork ||
+        !policy.allowedProviderIds.includes(policy.internalTextProviderId))) ||
+    policy.allowedDataClasses.some(
+      (d) =>
+        !prototypeDataClasses.includes(d) && !(d === 'internal' && policy.internalTextProviderId),
+    )
   )
     throw new RoutingError('invalid_policy');
+  const internalText = input.messages.some((m) => m?.dataClass === 'internal');
   for (const message of input.messages) {
     if (
       !message ||
@@ -74,8 +83,9 @@ export function validateTurn(input: TurnInput, policy: RoutingPolicy): void {
     )
       throw new RoutingError('invalid_message');
     if (
-      !prototypeDataClasses.includes(message.dataClass) ||
-      !policy.allowedDataClasses.includes(message.dataClass)
+      !policy.allowedDataClasses.includes(message.dataClass) ||
+      (internalText &&
+        (input.tools?.length || input.delegation || typeof message.content !== 'string'))
     )
       throw new RoutingError('data_class_denied');
     for (const part of parts(message.content)) {
@@ -208,7 +218,13 @@ export function planRoute(
     const reasons: string[] = [];
     if (!policy.allowedProviderIds.includes(route.provider)) reasons.push('provider_denied');
     if (route.network && !policy.allowNetwork) reasons.push('network_denied');
-    if (input.messages.some((m) => !route.allowedDataClasses.includes(m.dataClass)))
+    if (
+      input.messages.some(
+        (m) =>
+          !route.allowedDataClasses.includes(m.dataClass) ||
+          (m.dataClass === 'internal' && route.provider !== policy.internalTextProviderId),
+      )
+    )
       reasons.push('data_class_denied');
     reasons.push(...supportReasons(input, route));
     if (input.select && route.id !== input.select.routeId) reasons.push('model_not_selected');
