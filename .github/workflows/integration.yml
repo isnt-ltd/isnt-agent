@@ -39,6 +39,7 @@ jobs:
         run: |
           npm run typecheck
           npm test
+          node --test distribution/agent/package.test.mjs distribution/release.test.mjs
           node --test runtime-fixture/run-service/inspector-host.test.mjs
           node --test scripts/scoped-browser-cancellation.test.mjs scripts/scoped-browser-lifecycle.test.mjs scripts/replay-scoped-histories.test.mjs
       - name: Verify authenticated public summary with a disposable PostgreSQL cluster

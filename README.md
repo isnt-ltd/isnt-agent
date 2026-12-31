@@ -4,6 +4,8 @@ Isn't Agent is a TypeScript framework for building agents whose work people can 
 
 ## Try it locally
 
+For a small TypeScript project with model routing, streaming and replay, see the [npm package guide](distribution/README.md). It includes a local test of the initializer and SDK before publication. The commands below exercise the full source checkout.
+
 Use the [pinned Node version](.nvmrc), npm and Git. These commands exercise the framework with synthetic inputs and require no provider credentials.
 
 ```sh
