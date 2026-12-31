@@ -23,6 +23,8 @@ async function buildInitializer(stage, sdk) {
     license: sdk.license,
     author: sdk.author,
     homepage: sdk.homepage,
+    repository: { ...sdk.repository, directory: 'distribution/create-agent' },
+    bugs: sdk.bugs,
     engines: sdk.engines,
     publishConfig: sdk.publishConfig,
     type: 'module',

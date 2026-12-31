@@ -122,7 +122,7 @@ The first command typechecks, runs workspace tests, builds and evaluates the API
 
 ## Build an application
 
-Read the [framework guides](docs/README.md) and [distribution plan](docs/distribution.md). This checkout uses local packages. The planned npm initializer is `npm create @isntltd/agent@latest my-agent`. It is not required or assumed to be available for the examples above.
+Read the [framework guides](docs/README.md) and [distribution plan](docs/distribution.md). This checkout uses local packages. The [npm release tests](distribution/README.md#test-the-release-locally) exercise `npm create @isntltd/agent@latest my-agent` against a temporary registry. The examples above work from source without an npm release.
 
 ## Contribute
 
