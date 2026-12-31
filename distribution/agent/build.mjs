@@ -32,6 +32,12 @@ const manifest = {
   license: 'MIT',
   author: "Isn't Limited",
   homepage: 'https://isnt.ltd/isnt-agent/',
+  repository: {
+    type: 'git',
+    url: 'git+https://github.com/isnt-ltd/isnt-agent.git',
+    directory: 'distribution/agent',
+  },
+  bugs: { url: 'https://github.com/isnt-ltd/isnt-agent/issues' },
   keywords: ['agent', 'model-routing', 'policy', 'replay', 'typescript'],
   publishConfig: { access: 'public' },
 };

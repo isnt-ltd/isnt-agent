@@ -8,8 +8,8 @@ Run the [quickstart](developers/quickstart.md) directly in a clone. For a projec
 
 Use a clean checkout for distribution. Verify the copied files and hashes in `source-manifest.json`. Keep the MIT notice, font notices and applicable dependency notices with redistributed builds. The shared runtime release includes an integrity manifest and a CycloneDX software bill of materials. Run `node scripts/prepare-shared-release.mjs --verify .` in an extracted candidate before installing its dependencies.
 
-## Planned npm interface
+## npm packages
 
-The intended package scope is `@isntltd`. The initializer package `@isntltd/create-agent` will support `npm create @isntltd/agent@latest my-agent`. A generated app should depend on versioned framework packages and own its host code, configuration and tests. Consumers should be able to upgrade those dependencies without copying the repository.
+The release tooling builds `@isntltd/agent` and `@isntltd/create-agent` together. The first package exposes model routing, provider adapters, delegation and replay. The initializer generates a TypeScript project pinned to the same SDK version. The scoped service and Pool Shark use the source checkout. The local workspace packages remain private.
 
-The workspace names here are internal development names. The packages remain marked private while the published entry points, versioning and installer are prepared. Verify a clean install, types, runtime imports and an example application against actual package tarballs before advertising the npm command as available.
+The intended registry command is `npm create @isntltd/agent@latest my-agent` once both packages are published. To exercise the initializer from the repository before publication, follow the [package guide](https://github.com/isnt-ltd/isnt-agent/tree/main/distribution). It runs the generated project against a temporary local registry.

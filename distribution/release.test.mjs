@@ -35,6 +35,8 @@ async function registry(t, dir, packages) {
     const manifest = JSON.parse((await run('tar', ['-xOf', path, 'package/package.json'])).stdout);
     assert.equal(manifest.publishConfig.access, 'public');
     assert.equal(manifest.license, 'MIT');
+    assert.equal(manifest.repository.url, 'git+https://github.com/isnt-ltd/isnt-agent.git');
+    assert.equal(manifest.repository.directory, 'distribution/' + name.split('/')[1]);
     assert.equal(manifest.scripts, undefined);
     assert.equal(manifest.dependencies, undefined);
     routes.set('/' + filename, await readFile(path));
