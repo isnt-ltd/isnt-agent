@@ -1,21 +1,21 @@
 # Testing
 
-Use Node specified by `.nvmrc` and install dependencies as described in the [root README](../../README.md). Run checks appropriate to the changed boundary, including error, authorization, retry and concurrency cases where relevant. Test user-facing changes through the actual interface and relevant viewport sizes.
+Use the Node.js version in `.nvmrc` and install dependencies as described in the [root README](../../README.md). Run checks appropriate to the changed boundary, including error, authorization, retry and concurrency cases where relevant. Test user-facing changes through the actual interface and relevant viewport sizes.
 
-| Command                                                        | Scope and prerequisites                                                                             |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `npm run typecheck`                                            | Workspace TypeScript checks                                                                         |
-| `npm test`                                                     | Workspace tests                                                                                     |
-| `npm run build`                                                | Workspace builds                                                                                    |
-| `npm run lint`                                                 | Oxlint correctness checks with a recorded initial findings baseline                                 |
-| `npm run format:check`                                         | Prettier for source, config and docs changed since the engineering baseline                         |
-| `npm run format:changed`                                       | Format those changed files locally                                                                  |
-| `npm run test:architecture`                                    | Browser-safe imports and workspace dependency boundary checks                                       |
-| `npm run check`                                                | Typecheck, tests, build and HTTP eval against the running API described in the root README          |
-| `npm run test:scoped-runs`                                     | Scoped service tests using disposable PostgreSQL, local PostgreSQL utilities and OpenSSL            |
-| `npm run test:scoped-runs -- --quality-out /absolute/new.json` | Grade fresh captured scoped service observations against the public synthetic case manifest         |
-| `npm run test:scoped-browser`                                  | Browser journey with Playwright, Chromium, pinned axe-core and the prerequisites in the root README |
-| `node packages/evals/model-harness/cli.mjs verify`             | Versioned model fixture integrity                                                                   |
+| Command                                                        | Scope and prerequisites                                                                                                                            |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run typecheck`                                            | Workspace TypeScript checks                                                                                                                        |
+| `npm test`                                                     | Workspace tests                                                                                                                                    |
+| `npm run build`                                                | Workspace builds                                                                                                                                   |
+| `npm run lint`                                                 | Oxlint correctness checks with a recorded initial findings baseline                                                                                |
+| `npm run format:check`                                         | Prettier for source, config and docs changed since the engineering baseline                                                                        |
+| `npm run format:changed`                                       | Format those changed files locally                                                                                                                 |
+| `npm run test:architecture`                                    | Browser-safe imports and workspace dependency boundary checks                                                                                      |
+| `npm run check`                                                | Typecheck, tests, build and HTTP eval against the [running teaching API](../developers/teaching-app.md#check-the-demo)                             |
+| `npm run test:scoped-runs`                                     | Scoped service tests using disposable PostgreSQL, local PostgreSQL utilities and OpenSSL                                                           |
+| `npm run test:scoped-runs -- --quality-out /absolute/new.json` | Grade fresh captured scoped service observations against the public synthetic case manifest                                                        |
+| `npm run test:scoped-browser`                                  | Playwright, Chromium, pinned axe-core, and [scoped browser prerequisites](../../runtime-fixture/run-service/README.md#use-the-scoped-browser-page) |
+| `node packages/evals/model-harness/cli.mjs verify`             | Versioned model fixture integrity                                                                                                                  |
 
 The integration workflow records the broader offline CI suite and its prerequisites. The engineering workflow enforces architecture, incremental lint and formatting, high-severity dependency audit, secret scan and scoped browser behavior. The lint baseline records existing findings and blocks both new findings and outdated exemptions. Formatting preserves only the recorded SHA-256 of a legacy unformatted file; changed content must conform. Both checks work in a standalone source scaffold.
 

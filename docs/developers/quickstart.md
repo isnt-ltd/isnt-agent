@@ -1,10 +1,12 @@
-# Developer quickstart
+# Scoped service quickstart
 
-This guide uses the scoped service and a local synthetic workload. The stock launcher creates and cleans up its own PostgreSQL database and destination. It uses controlled scheduler delivery, so its results do not qualify a deployed Temporal service or live model.
+Submit a supplier notice, review a correction as a second user, and inspect the resulting record. Then adapt the same service to run a read-only region check. The launcher creates its own PostgreSQL database and SQLite destination. It controls scheduling locally, so you can run this walkthrough without a Temporal server or a model key.
+
+For the smaller stock rule example, use the [npm starter](https://github.com/isnt-ltd/isnt-agent/blob/main/distribution/README.md#create-a-project). For the process diagram, see [how a run reaches a worker](../architecture/overview.md#how-a-run-reaches-a-worker).
 
 ## 1. Install and check
 
-Use Node 24 or newer, npm, Git, the PostgreSQL server utilities and the dependencies documented in the [scoped service guide](../../runtime-fixture/run-service/README.md).
+From the repository root, use Node.js 24 or later, npm, Git, and the PostgreSQL server utilities available through `pg_config`. See the [browser prerequisites](../../runtime-fixture/run-service/README.md#use-the-scoped-browser-page).
 
 ```sh
 npm ci
@@ -12,11 +14,7 @@ npm ci --prefix runtime-fixture
 npm run agent -- doctor
 ```
 
-To start a separate source project, run this from the framework checkout, then run the installation commands in the generated directory.
-
-```sh
-npm run generate -- --source --out ../my-agent --name my-agent
-```
+If you want to modify a separate copy, [export a source project](../distribution.md#generate-a-local-source-scaffold) and install its dependencies before continuing.
 
 ## 2. Exercise an existing agent
 
@@ -26,7 +24,22 @@ Start the disposable reference launcher and leave it running in another terminal
 npm run demo:scoped-browser
 ```
 
-It prints a loopback URL and the path to a temporary JSON file containing runner and reviewer credentials. Use the origin portion of the URL for the CLI. Load the runner credential from that private file into the current shell without printing it. The example assumes a POSIX shell and uses a temporary request file.
+The launcher prints a loopback URL and the path to a temporary JSON file containing the runner and reviewer credentials. Keep the file private. Choose the [browser walkthrough](#run-a-scoped-update-with-two-people) or [use the CLI](#submit-a-report-from-the-cli).
+
+### Run a scoped update with two people
+
+Open the URL in two separate browser sessions, such as a regular window and a private window. In each window, paste the appropriate token into **Access token** and select **Connect**. Use the runner token in one and the reviewer token in the other.
+
+1. In the runner window, find **Check a supplier notice** and select **Use an example notice**. The notice says 12 boxes. The record says 10. Select **Check notice**. If the report is still running, use **Refresh task** until you see the difference.
+2. Choose **Prepare a correction** to prefill `12 boxes`, then **Send for review**. Use **Refresh task** if needed until the status reads **Ready for review**.
+3. In the reviewer window, select **Refresh tasks** under **Team tasks**. Open **Record change**, check that it says 12 boxes, and select **Approve revision**.
+4. In the runner window, use **Refresh task** until the correction shows **Completed**. Select **Use an example notice** and **Check notice** again. Both quantities should read 12 boxes and the result should say **These match**.
+
+Open **Technical details** for the execution history, receipts, and IDs. Press Control-C in the launcher terminal when you’re done. It removes its disposable database and destination and reports the private directory if it cannot confirm cleanup.
+
+### Submit a report from the CLI
+
+If you completed the browser walkthrough, restart the launcher to restore the 10-box record. Use the origin portion of the new URL for the CLI. Load the runner credential from that private file into the current shell without printing it. The example assumes a POSIX shell and uses a temporary request file.
 
 ```sh
 export ISNT_AGENT_HOST='http://127.0.0.1:PORT'
@@ -37,9 +50,9 @@ npm run agent -- validate --input "$REQUEST_FILE"
 npm run --silent agent -- run --host "$ISNT_AGENT_HOST" --input "$REQUEST_FILE" --json
 ```
 
-The CLI returns the admission receipt. Retain the request file for an exact retry: its request ID is the idempotency identity. A different input needs a different request ID. The host performs authoritative schema, identity, tenant and capability checks; local validation covers the supported submission shape only.
+The CLI returns an admission receipt. To retry the same request, reuse the file and its request ID. A different input needs a different request ID. The host performs authoritative schema, identity, tenant and capability checks; local validation covers the supported submission shape only.
 
-Use the receipt's ID to read the current persisted run:
+Replace `RUN_ID` with the receipt’s ID to inspect the saved run.
 
 ```sh
 npm run --silent agent -- inspect --host "$ISNT_AGENT_HOST" --run-id RUN_ID --json

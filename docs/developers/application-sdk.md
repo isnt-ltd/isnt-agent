@@ -1,8 +1,14 @@
 # Application SDK
 
-Install with `npm install @isntltd/runtime zod`. The source entry point is `runtime-fixture/run-service/src/application.ts`. It composes the trusted report registry, reviewed capability registry and the existing scoped run service and activities. Module, evidence and destination contracts remain in the host registry. Application code chooses the schemas, permitted tenant resources and implementation; worker-only provider and destination adapters are supplied separately.
+Use `@isntltd/runtime` to define a read-only report or a change that needs approval. Your application supplies the data schemas and the rules for who may submit each job. The worker receives the credentials and adapters for external calls.
 
-For an implementation with several independent agents, see [building multiple independent agents](multiple-agents.md) for the source layout, runtime boundaries and verification criteria.
+```sh
+npm install @isntltd/runtime zod
+```
+
+Follow the [report example](#define-a-report), [restrict submissions](#restrict-admissions), then [connect the API, dispatcher, and worker](#configure-trusted-process-entry-points). For a job that changes an external system, [add a reviewed action](#compose-a-report-with-a-reviewed-action).
+
+See [the SDK source](../../runtime-fixture/run-service/src/application.ts) for the implementation, [the architecture overview](../architecture/overview.md) for process boundaries, and [multiple independent agents](multiple-agents.md) for separate deployments.
 
 Run the [region walkthrough](quickstart.md#3-author-an-application-defined-agent) with `npm run demo:scoped-browser -- --example-region` to see a registered application use this API. The [HTTP integration test](../../runtime-fixture/run-service/test/application.test.ts) covers its admission policy, dispatcher, activity, result and replay.
 
@@ -118,6 +124,6 @@ The helper reads the saved report through the authenticated client, checks its e
 
 The example's host policy independently permits only the known synthetic order and quantity. Report IDs and digests supplied by the client are advisory provenance, and the helper cannot prove authority for direct API submissions. For a business operation that requires authoritative source provenance, use a host-owned [versioned evidence catalog](../../runtime-fixture/run-service/REVIEWED_CAPABILITIES.md#bind-an-effect-to-immutable-evidence) and appropriate resource policy. No action is dispatched merely because a report succeeds.
 
-The [packing journey integration test](../../runtime-fixture/run-service/test/application.test.ts) runs as part of `npm run test:scoped-runs`. It uses HTTP, disposable PostgreSQL, controlled scheduler delivery and a counted synthetic label destination.
+The [packing journey integration test](../../runtime-fixture/run-service/test/examples/packing-label.ts) runs as part of `npm run test:scoped-runs`. It uses HTTP, disposable PostgreSQL, controlled scheduler delivery and a counted synthetic label destination.
 
 The SDK exposes the scoped report and reviewed capability extension contracts. See the [step-by-step builder guide](../building-agents.md) for application-owned adapters and schemas.
