@@ -2,7 +2,7 @@
 
 **Isn’t Agent is a TypeScript framework for building agents that can propose changes and wait for approval.** You define what a job can do and who can authorize it. The framework routes model calls, records progress, and lets you resume a job later.
 
-[Architecture](docs/architecture/overview.md) · [Guides](docs/README.md) · [Packages](distribution/README.md) · [Try Pool Shark](https://isnt.ltd/poolshark/)
+[Architecture](docs/architecture/overview.md) · [Guides](docs/README.md) · [Packages](distribution/README.md) · [Demo](https://isnt.ltd/poolshark/)
 
 ## Create your first agent
 
@@ -25,7 +25,7 @@ Order 8 boxes.
 
 Change `count` in `main.ts` to `'25'` and run `npm start` again. You should see `Stock is sufficient.` The [starter tests](distribution/create-agent/template/agent.test.ts) show how to replay a completed turn without calling the provider again and how to reject restricted input before it leaves the application.
 
-Already have a TypeScript project? Run `npm install @isntltd/agent` and [stream your first turn](distribution/agent/README.md#run-a-local-turn). The [full starter](distribution/README.md#create-a-project) adds all the framework modules and a report that checks which tenant can submit it.
+Already have a TypeScript project? Run `npm install @isntltd/agent` and [stream your first turn](distribution/agent/README.md#run-a-local-turn). The [full starter](distribution/README.md#create-a-project) adds the remaining framework modules and tests that only the permitted tenant can submit a report.
 
 ## How the parts fit together
 
