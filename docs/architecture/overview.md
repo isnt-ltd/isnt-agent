@@ -56,7 +56,9 @@ The [packing example](../../runtime-fixture/run-service/src/examples/packing-lab
 1. **Read the slip.** The `packing-slip@1` report validates the input and extracts the order and quantity. It has no permission to issue a label. An application that only needs the data can stop here.
 2. **Propose a label.** The client reads the completed report and builds a `packing-label@1` request for standard delivery. The host checks the tenant, order, quantity, and permitted delivery methods, even if the caller bypasses the client.
 3. **Review the exact change.** The runner switches delivery to express. The revision gets a new operation ID. An attempt to approve the old revision fails. A different authorized reviewer in the same tenant can approve the current one.
-4. **Confirm the result.** The worker calls the destination adapter. Its receipt must match the operation and the approved order, quantity, and delivery method. If the acknowledgment is lost, the worker looks up the receipt without repeating the write. A recovered receipt is recorded separately so the original unknown outcome stays in the audit history.
+4. **Confirm the result.** The worker calls the destination adapter. Its receipt must match the operation and the approved order, quantity, and delivery method.
+
+**What if the destination doesn’t respond?** The worker automatically looks up the receipt. A verified match completes the run successfully. Otherwise, the run ends with an unknown outcome. An authorized reviewer can later request [reconciliation](../../runtime-fixture/run-service/REVIEWED_CAPABILITIES.md#submit-revise-review-and-recover) with `effect.reconcile`. A receipt found then is added to the audit history alongside the original unknown outcome. Neither lookup repeats the write.
 
 The [integration test](../../runtime-fixture/run-service/test/examples/packing-label.ts) verifies that self-approval, a stale decision, and a reviewer from another tenant all fail. It counts exactly one write at the synthetic destination.
 
